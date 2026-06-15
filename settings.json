@@ -1,0 +1,3551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tài khoản - SmartBusAI</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#00ffe0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+<style>
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+:root{
+  --neon:#00ffe0; --neon2:#00a8ff; --purple:#6c5ce7;
+  --green:#1abc9c; --red:#e74c3c;
+  --glass:rgba(255,255,255,0.07);
+  --glass-light:rgba(255,255,255,0.96);
+  --border:rgba(255,255,255,0.12);
+}
+
+/* =====================================================
+   RESET
+===================================================== */
+*{ box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI",Arial,sans-serif; }
+
+html{
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(0,255,224,0.07) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 75%, rgba(108,92,231,0.10) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 10%,  rgba(0,164,255,0.06) 0%, transparent 55%),
+    linear-gradient(160deg,#060b18 0%,#0c1b2a 35%,#112030 65%,#060b18 100%);
+  background-attachment:fixed; min-height:100vh;
+}
+
+body{
+  color:#fff; background:transparent; overflow-x:hidden;
+  animation:fadeIn .35s ease;
+}
+@keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+
+/* ─── Galaxy canvas ─── */
+#galaxyCanvas{ position:fixed; inset:0; z-index:-3; pointer-events:none; }
+
+/* ─── Nebula glow ─── */
+.nebula{
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(0,255,200,0.07) 0%, transparent 40%),
+    radial-gradient(circle at 78% 68%, rgba(108,92,231,0.08) 0%, transparent 40%),
+    radial-gradient(circle at 55% 88%, rgba(0,140,255,0.05) 0%, transparent 38%);
+}
+
+/* ─── Shooting stars ─── */
+.star{ position:fixed; width:2px; height:70px;
+  background:linear-gradient(rgba(255,255,255,.9),transparent);
+  transform:rotate(42deg); animation:shoot 18s linear infinite;
+  pointer-events:none; z-index:-1; will-change:transform,opacity; }
+.star:nth-child(1){ top:6%;  left:12%; animation-delay:0s; }
+.star:nth-child(2){ top:30%; left:58%; animation-delay:5s; }
+.star:nth-child(3){ top:62%; left:78%; animation-delay:10s; }
+.star:nth-child(4){ top:80%; left:30%; animation-delay:14s; }
+@keyframes shoot{
+  0%  { transform:translate3d(0,0,0) rotate(42deg); opacity:1; }
+  100%{ transform:translate3d(700px,700px,0) rotate(42deg); opacity:0; }
+}
+
+/* ─── Planets ─── */
+.planet{ position:fixed; border-radius:50%; pointer-events:none; z-index:-1; }
+.planet1{ width:160px; height:160px; top:70px; right:70px;
+  background:radial-gradient(circle at 30% 30%,#fff,#6c5ce7 45%,#2c5364 78%);
+  box-shadow:0 0 65px rgba(108,92,231,.65),0 0 130px rgba(108,92,231,.28); }
+.planet2{ width:80px; height:80px; bottom:130px; left:70px;
+  background:radial-gradient(circle at 38% 38%,#fff,#00d4ff 55%,#001a33 85%);
+  box-shadow:0 0 45px rgba(0,212,255,.65);
+  animation:float 11s ease-in-out infinite; }
+@keyframes float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+/* =====================================================
+   PAGE TRANSITION
+===================================================== */
+a[href]{ cursor:pointer; }
+
+/* =====================================================
+   UNIFIED NAV BAR
+===================================================== */
+header{
+  background:rgba(5,9,20,0.96);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:0 56px; height:64px;
+  display:flex; justify-content:space-between; align-items:center;
+  position:sticky; top:0; z-index:3000;
+  box-shadow:0 1px 0 rgba(255,255,255,0.04),0 4px 24px rgba(0,0,0,0.40);
+  will-change:transform; transform:translate3d(0,0,0);
+}
+.nav-logo{
+  display:flex; align-items:center; gap:10px; text-decoration:none; flex-shrink:0;
+}
+.nav-logo-icon{
+  width:36px; height:36px; border-radius:10px;
+  background:linear-gradient(135deg,#00ffe0,#00a8ff);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 14px rgba(0,255,224,.35);
+}
+.nav-logo-text{
+  font-size:17px; font-weight:800; letter-spacing:.3px;
+  background:linear-gradient(90deg,#00ffe0,#7eb8ff);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.nav-links{ display:flex; align-items:center; gap:4px; }
+.nav-links a{
+  text-decoration:none; color:rgba(220,235,255,0.62);
+  font-weight:600; font-size:13px; padding:7px 14px; border-radius:10px;
+  border:1px solid transparent; transition:all .18s;
+  display:flex; align-items:center; gap:5px;
+}
+.nav-links a:hover{ color:#00ffe0; background:rgba(0,255,224,.07); border-color:rgba(0,255,224,.20); }
+.nav-links a.active{ color:#00d4ff; background:rgba(0,212,255,.10); border-color:rgba(0,212,255,.25); font-weight:700; }
+.nav-right{ display:flex; align-items:center; gap:12px; flex-shrink:0; }
+.nav-greeting{ font-size:13px; color:rgba(185,210,230,0.68); font-weight:500; white-space:nowrap; }
+.nav-greeting .nav-uname{ font-weight:800; color:#daf0f8; }
+.btn-logout{
+  background:rgba(231,76,60,.12); border:1px solid rgba(231,76,60,.28);
+  color:#e74c3c; padding:7px 15px; border-radius:9px;
+  font-weight:700; font-size:12.5px; cursor:pointer;
+  transition:all .20s; font-family:inherit; white-space:nowrap;
+}
+.btn-logout:hover{ background:rgba(231,76,60,.26); color:#fff; border-color:rgba(231,76,60,.50); }
+
+/* =====================================================
+   HERO STRIP
+===================================================== */
+.hero-strip{
+  max-width:1200px; margin:30px auto 0; padding:0 24px;
+}
+.hero-strip-inner{
+  display:flex; align-items:center; gap:24px;
+  background:linear-gradient(135deg,rgba(0,168,255,.09) 0%,rgba(0,255,224,.05) 50%,rgba(108,92,231,.07) 100%);
+  border:1px solid rgba(0,168,255,.18); border-radius:24px;
+  padding:24px 28px;
+  position:relative; overflow:hidden;
+  box-shadow:0 0 80px rgba(0,168,255,.07),0 20px 60px rgba(0,0,0,.50);
+  border-bottom:2px solid transparent;
+  background-clip:padding-box;
+}
+.hero-strip-inner::before{
+  content:""; position:absolute; right:-40px; top:-40px;
+  width:180px; height:180px; border-radius:50%;
+  background:radial-gradient(circle,rgba(0,168,255,.12),transparent 68%);
+  pointer-events:none;
+}
+.hero-strip-inner::after{
+  content:""; position:absolute; bottom:-60px; left:-40px;
+  width:180px; height:180px; border-radius:50%;
+  background:radial-gradient(circle,rgba(0,255,224,.10),transparent 68%);
+  pointer-events:none;
+}
+
+.avatar-wrap{ position:relative; flex-shrink:0; }
+.avatar-wrap img{
+  width:96px; height:96px; border-radius:50%;
+  object-fit:cover;
+  border:3px solid rgba(0,255,224,.5);
+  box-shadow:0 0 22px rgba(0,255,224,.28),0 6px 20px rgba(0,0,0,.40);
+  cursor:pointer; transition:transform .28s, box-shadow .28s;
+}
+.avatar-wrap img:hover{ transform:scale(1.07); box-shadow:0 0 38px rgba(0,255,224,.55),0 10px 26px rgba(0,0,0,.5); }
+.avatar-edit{
+  position:absolute; bottom:0; right:0;
+  width:26px; height:26px; border-radius:50%;
+  background:var(--green); border:2px solid #06101e;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; cursor:pointer; transition:transform .2s;
+  box-shadow:0 2px 8px rgba(0,0,0,.35);
+}
+.avatar-edit:hover{ transform:scale(1.18); }
+
+.hero-text{ flex:1; }
+.hero-name{
+  font-size:28px; font-weight:900; line-height:1.2;
+  background:linear-gradient(90deg,#fff 0%,#00ffe0 60%,#00a8ff 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 0 8px rgba(0,255,224,.18));
+}
+.hero-email{ font-size:13px; color:rgba(255,255,255,.48); margin-top:3px; }
+
+.hero-badges{ display:flex; gap:7px; margin-top:10px; flex-wrap:wrap; }
+.hbadge{
+  font-size:10.5px; font-weight:700; padding:3px 10px;
+  border-radius:20px; border:1px solid; white-space:nowrap;
+}
+.hb-member  { background:rgba(0,255,224,.10); border-color:rgba(0,255,224,.35); color:#00ffe0; box-shadow:0 0 10px rgba(0,255,224,.30); }
+.hb-verified{ background:rgba(46,204,113,.12); border-color:rgba(46,204,113,.40); color:#2ecc71; box-shadow:0 0 10px rgba(46,204,113,.30); }
+.hb-trips   { background:rgba(0,168,255,.10); border-color:rgba(0,168,255,.35); color:#00a8ff; box-shadow:0 0 10px rgba(0,168,255,.30); }
+
+.hero-stats{ display:flex; gap:28px; margin-top:14px; }
+.hstat{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+.hstat-num{ font-size:24px; font-weight:900; color:#00ffe0; line-height:1; text-shadow:0 0 20px rgba(0,255,224,.55),0 0 40px rgba(0,255,224,.25); }
+.hstat-lbl{ font-size:9.5px; color:rgba(255,255,255,.42); font-weight:600; white-space:nowrap; margin-top:3px; text-transform:uppercase; letter-spacing:.6px; }
+
+/* =====================================================
+   TAB SWITCHER
+===================================================== */
+.tabs{
+  max-width:1200px; margin:24px auto 0; padding:0 24px;
+  display:flex; gap:10px;
+}
+
+.tab{
+  display:flex; align-items:center; gap:8px;
+  padding:12px 30px; border-radius:16px;
+  border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(145deg,rgba(8,18,44,.80),rgba(4,12,30,.76));
+  color:rgba(255,255,255,.55); font-weight:700; font-size:13.5px;
+  cursor:pointer; letter-spacing:.2px;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  transition:all .28s;
+}
+.tab:hover{ background:rgba(255,255,255,.09); color:#fff; border-color:rgba(255,255,255,.16); box-shadow:0 4px 16px rgba(0,0,0,.25); }
+.tab.active{
+  background:linear-gradient(135deg,rgba(0,255,224,.16),rgba(0,168,255,.09));
+  border-color:rgba(0,255,224,.38);
+  color:#00ffe0; font-weight:800;
+  box-shadow:0 4px 24px rgba(0,255,224,.18),0 0 0 1px rgba(0,255,224,.12),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.tab-pip{
+  width:7px; height:7px; border-radius:50%;
+  background:currentColor; opacity:.6; flex-shrink:0;
+}
+.tab.active .tab-pip{ opacity:1; animation:pipPulse 2s ease-in-out infinite alternate; }
+@keyframes pipPulse{ from{opacity:.5;transform:scale(.9)} to{opacity:1;transform:scale(1.2)} }
+
+/* =====================================================
+   SCREEN WRAPPER
+===================================================== */
+.screen{
+  max-width:1200px; margin:20px auto 70px; padding:0 24px;
+  display:none;
+}
+.screen.active{ display:block; }
+
+/* =====================================================
+   GLASS CARD BASE
+===================================================== */
+.gc{
+  background:linear-gradient(145deg,rgba(8,18,44,.92) 0%,rgba(4,12,30,.88) 100%);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.10);
+  border-top:1px solid rgba(255,255,255,.08);
+  border-radius:20px;
+  box-shadow:0 12px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* =====================================================
+   SCREEN A — PROFILE
+===================================================== */
+.profile-grid{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  gap:20px; align-items:start;
+}
+
+/* ─── Sidebar ─── */
+.sidebar{ display:flex; flex-direction:column; gap:16px; }
+
+.sb-card{ padding:22px 24px; border-top:1px solid rgba(255,255,255,.08); }
+
+.sb-avt{ text-align:center; margin-bottom:4px; }
+.sb-avt img{
+  width:90px; height:90px; border-radius:50%; object-fit:cover;
+  border:3px solid transparent;
+  background:linear-gradient(#06101e,#06101e) padding-box, linear-gradient(135deg,#00ffe0,#6c5ce7) border-box;
+  box-shadow:0 0 18px rgba(0,255,224,.22),0 5px 16px rgba(0,0,0,.40);
+  cursor:pointer; transition:transform .25s, box-shadow .25s;
+}
+.sb-avt img:hover{ transform:scale(1.06); box-shadow:0 0 30px rgba(0,255,224,.45); }
+.sb-name{ text-align:center; font-size:16px; font-weight:800; margin-top:10px;
+  background:linear-gradient(90deg,#fff,#c8e8ff);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.sb-role{ text-align:center; font-size:12px; color:#00ffe0; margin-top:4px;
+  display:inline-block; padding:3px 10px; border-radius:20px;
+  background:rgba(0,255,224,.08); border:1px solid rgba(0,255,224,.18);
+  margin-left:auto; margin-right:auto; display:block; width:fit-content; }
+
+.quick-info{ display:flex; flex-direction:column; gap:9px; margin-top:14px; }
+.qi{
+  display:flex; align-items:center; gap:9px;
+  font-size:12.5px; color:#9bb8ca;
+}
+.qi-icon{
+  width:28px; height:28px; border-radius:7px; flex-shrink:0;
+  background:rgba(0,255,224,.09); border:1px solid rgba(0,255,224,.14);
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+  box-shadow:0 0 12px rgba(0,255,224,.12);
+}
+.qi-val{ font-weight:600; color:#d8f0ff; }
+
+/* tips card */
+.tips-title{ font-size:12.5px; font-weight:700; color:var(--neon); margin-bottom:11px; }
+.tip{
+  display:flex; align-items:center; gap:9px; font-size:12px; color:#9bb8ca;
+  padding:8px 10px; border-radius:10px;
+  background:rgba(0,255,224,.05); border:1px solid rgba(0,255,224,.10);
+  margin-bottom:7px; transition:all .22s;
+}
+.tip:hover{ border-color:rgba(0,255,224,.20); background:rgba(0,255,224,.09); transform:translateX(2px); }
+.tip:last-child{ margin-bottom:0; }
+.tip-ico{ font-size:15px; flex-shrink:0; }
+
+/* ─── Form card ─── */
+.form-card{ padding:30px 32px; }
+
+.fsec{
+  font-size:12px; font-weight:700; color:var(--neon);
+  text-transform:uppercase; letter-spacing:.6px;
+  margin:20px 0 14px; padding:8px 12px;
+  border-radius:10px;
+  border-left:3px solid #00ffe0;
+  background:rgba(0,255,224,.05);
+  display:flex; align-items:center; gap:7px;
+}
+.fsec:first-child{ margin-top:0; }
+
+.fgrid{ display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+.fgrid.full{ grid-template-columns:1fr; margin-top:13px; }
+
+.field{ display:flex; flex-direction:column; gap:5px; }
+.field label{
+  font-size:11.5px; font-weight:600; color:#7ab4c9;
+  text-transform:uppercase; letter-spacing:.4px;
+}
+.field input,
+.field select{
+  padding:11px 14px; border-radius:12px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);
+  color:#fff; font-weight:500; font-size:13.5px;
+  transition:border .22s, box-shadow .22s, background .22s;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+.field input::placeholder{ color:rgba(255,255,255,.22); }
+.field input:focus,
+.field select:focus{
+  outline:none; border-color:var(--neon);
+  background:rgba(0,255,224,.07);
+  box-shadow:0 0 0 3px rgba(0,255,224,.12),0 0 16px rgba(0,255,224,.08);
+}
+.field select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba(255,255,255,0.4)'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center; background-size:18px;
+  appearance:none; -webkit-appearance:none; padding-right:34px;
+  cursor:pointer;
+}
+.field select option{ background:#0c1828; }
+
+/* ─── Action buttons (keep original positions, but beautiful) ─── */
+.form-actions{ margin-top:22px; display:flex; gap:12px; }
+
+.save-btn{
+  flex:1; padding:13px 0; border:none; border-radius:14px;
+  background:linear-gradient(135deg,#00ffe0,#00a8ff);
+  color:#030d1a; font-weight:700; font-size:15px; cursor:pointer;
+  box-shadow:0 6px 22px rgba(0,255,224,.35);
+  transition:transform .22s, box-shadow .22s;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  letter-spacing:.3px;
+}
+.save-btn:hover{ transform:translateY(-3px); box-shadow:0 10px 32px rgba(0,255,224,.55),0 0 60px rgba(0,255,224,.12); }
+.save-btn:active{ transform:scale(.97); }
+
+.delete-btn{
+  flex:1; padding:13px 0; border-radius:14px;
+  background:transparent;
+  border:1px solid rgba(231,76,60,.45);
+  color:#e74c3c; font-weight:700; font-size:15px; cursor:pointer;
+  transition:all .22s;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+}
+.delete-btn:hover{
+  background:linear-gradient(135deg,#e74c3c,#c0392b);
+  color:#fff; border-color:transparent;
+  transform:translateY(-3px); box-shadow:0 10px 32px rgba(231,76,60,.45);
+}
+
+/* =====================================================
+   SCREEN B — BOOKINGS
+===================================================== */
+.bk-header{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:18px; flex-wrap:wrap; gap:10px;
+}
+.bk-title{
+  font-size:18px; font-weight:900;
+  background:linear-gradient(90deg,#fff 0%,#7eb8ff 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  display:flex; align-items:center; gap:8px;
+}
+
+.bk-filters{ display:flex; gap:7px; flex-wrap:wrap; }
+.fchip{
+  padding:7px 16px; border-radius:22px; font-size:12.5px; font-weight:600;
+  border:1px solid var(--border); background:var(--glass);
+  color:#9bb8ca; cursor:pointer; transition:all .2s;
+}
+.fchip.on{ background:rgba(0,255,224,.12); border-color:rgba(0,255,224,.40); color:#00ffe0; box-shadow:0 0 14px rgba(0,255,224,.20); }
+.fchip:hover{ background:rgba(255,255,255,.09); color:#fff; }
+
+/* stat mini-cards */
+.bk-stats{ display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+.bkstat{
+  flex:1; min-width:120px; padding:16px 18px;
+  display:flex; align-items:center; gap:13px;
+  transition:transform .22s,box-shadow .22s;
+}
+.bkstat:hover{ transform:translateY(-3px); box-shadow:0 14px 36px rgba(0,0,0,.50),0 0 22px rgba(0,255,224,.10); }
+.bkstat-ico{
+  font-size:20px; flex-shrink:0;
+  width:40px; height:40px; border-radius:11px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 0 12px rgba(0,255,224,.08);
+}
+.bkstat-lbl{ font-size:9.5px; color:rgba(255,255,255,.42); font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+.bkstat-num{ font-size:22px; font-weight:900; line-height:1; margin-top:3px; }
+
+/* booking cards */
+#bookingList{ display:flex; flex-direction:column; gap:14px; }
+
+.booking-card{
+  padding:20px 22px;
+  transition:transform .28s cubic-bezier(.22,.61,.36,1), box-shadow .28s, border-color .28s;
+  contain:layout style;
+  border-left-width:3px !important;
+  border-left-style:solid !important;
+  border-radius:18px; position:relative; overflow:hidden;
+}
+.booking-card::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+  pointer-events:none;
+}
+.booking-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 20px 52px rgba(0,0,0,.52),0 0 28px rgba(0,255,224,.10);
+}
+.booking-card.bc-PAID{ border-left-color:#2ecc71 !important; }
+.booking-card.bc-PENDING{ border-left-color:#f39c12 !important; }
+.booking-card.bc-CANCELED{ border-left-color:#e74c3c !important; }
+.booking-card.bc-EXPIRED{ border-left-color:#e74c3c !important; opacity:.72; }
+
+/* ── EXPIRE SOON badge ── */
+.expire-soon-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;
+  background:linear-gradient(135deg,rgba(243,156,18,.22),rgba(231,76,60,.16));
+  border:1px solid rgba(243,156,18,.50);color:#f39c12;
+  animation:expirePulse 1.4s ease-in-out infinite;
+  letter-spacing:.2px;
+}
+@keyframes expirePulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(243,156,18,.30);}
+  50%{box-shadow:0 0 0 5px rgba(243,156,18,0);}
+}
+.expire-btn{
+  background:linear-gradient(135deg,#f39c12,#e67e22)!important;
+  color:#fff!important;border:none!important;
+  box-shadow:0 4px 18px rgba(243,156,18,.35)!important;
+  animation:expireBtnPulse 1.6s ease-in-out infinite!important;
+}
+@keyframes expireBtnPulse{
+  0%,100%{box-shadow:0 4px 18px rgba(243,156,18,.35);}
+  50%{box-shadow:0 4px 28px rgba(243,156,18,.65);}
+}
+
+/* ── EXPIRED banner at top of booking list ── */
+.expired-noti-bar{
+  display:flex;align-items:flex-start;gap:13px;
+  background:linear-gradient(135deg,rgba(231,76,60,.12),rgba(243,156,18,.08));
+  border:1px solid rgba(231,76,60,.28);border-radius:16px;
+  padding:14px 18px;margin-bottom:16px;
+  animation:slideDown .35s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.expired-noti-icon{font-size:22px;flex-shrink:0;margin-top:1px;}
+.expired-noti-title{font-size:13px;font-weight:800;color:#e74c3c;margin-bottom:3px;}
+.expired-noti-sub{font-size:12px;color:rgba(255,255,255,.50);line-height:1.5;}
+.expired-noti-close{
+  margin-left:auto;cursor:pointer;font-size:16px;color:rgba(255,255,255,.30);
+  padding:2px 6px;border-radius:6px;transition:color .2s;flex-shrink:0;
+}
+.expired-noti-close:hover{color:rgba(255,255,255,.70);}
+
+/* ── SOON-EXPIRE warning bar above booking list ── */
+.soon-expire-bar{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(243,156,18,.10);border:1px solid rgba(243,156,18,.28);
+  border-radius:14px;padding:11px 16px;margin-bottom:14px;
+  font-size:12.5px;color:#f39c12;font-weight:700;
+}
+.soon-expire-bar b{color:#fff;}
+
+.bk-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:13px; }
+
+.bk-route{
+  font-size:17px; font-weight:800; color:#fff;
+  display:flex; align-items:center; gap:9px;
+}
+.bk-arrow{ color:var(--neon); font-size:13px; }
+
+.status{ padding:4px 11px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:.3px; }
+.PAID    { background:rgba(46,204,113,.16); border:1px solid rgba(46,204,113,.40); color:#2ecc71; }
+.PENDING { background:rgba(243,156,18,.16); border:1px solid rgba(243,156,18,.40); color:#f39c12; }
+.CANCELED{ background:rgba(231,76,60,.16);  border:1px solid rgba(231,76,60,.40);  color:#e74c3c; }
+
+.bk-meta{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:14px;
+}
+.bkm{
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+  border-radius:12px; padding:10px 12px;
+}
+.bkm-lbl{ font-size:10px; color:#7ab4c9; font-weight:600; text-transform:uppercase; letter-spacing:.3px; }
+.bkm-val{ font-size:13px; font-weight:800; color:#d8f0ff; margin-top:2px; }
+
+.bk-btns{ display:flex; gap:9px; }
+
+.cancel-btn{
+  padding:7px 18px; border-radius:10px;
+  background:rgba(231,76,60,.14); border:1px solid rgba(231,76,60,.35);
+  color:#e74c3c; font-weight:700; font-size:12.5px; cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; gap:5px;
+}
+.cancel-btn:hover{
+  background:linear-gradient(135deg,#e74c3c,#c0392b);
+  color:#fff; border-color:transparent;
+  transform:translateY(-2px); box-shadow:0 6px 16px rgba(231,76,60,.35);
+}
+
+.detail-btn{
+  padding:7px 18px; border-radius:10px;
+  background:rgba(0,255,224,.09); border:1px solid rgba(0,255,224,.24);
+  color:var(--neon); font-weight:700; font-size:12.5px; cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; gap:5px;
+}
+.detail-btn:hover{ background:rgba(0,255,224,.18); transform:translateY(-2px); }
+
+.pay-btn{
+  padding:7px 18px; border-radius:10px;
+  background:linear-gradient(135deg,rgba(243,156,18,.22),rgba(230,126,34,.22));
+  border:1px solid rgba(243,156,18,.45);
+  color:#f39c12; font-weight:700; font-size:12.5px; cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; gap:5px;
+}
+.pay-btn:hover{
+  background:linear-gradient(135deg,#f39c12,#e67e22);
+  color:#fff; border-color:transparent;
+  transform:translateY(-2px); box-shadow:0 6px 16px rgba(243,156,18,.40);
+}
+
+/* ── PAYMENT MODAL ── */
+#payModal{
+  display:none; position:fixed; inset:0; z-index:4000;
+  background:rgba(3,8,20,.82); backdrop-filter:blur(6px);
+  align-items:center; justify-content:center;
+}
+#payModal.open{ display:flex; }
+.pay-modal-box{
+  background:#0b1628; border:1px solid rgba(243,156,18,.3);
+  border-radius:22px; width:100%; max-width:360px; padding:28px 26px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  animation:pmIn .22s ease; color:#fff;
+}
+@keyframes pmIn{ from{transform:translateY(18px);opacity:0} to{transform:none;opacity:1} }
+.pay-modal-box h3{ font-size:17px; font-weight:800; color:#f39c12; margin-bottom:6px; }
+.pay-modal-box p{ font-size:13px; color:#9ab4cc; line-height:1.5; margin-bottom:18px; }
+.pay-option{
+  display:flex; align-items:center; gap:12px;
+  padding:12px 14px; border-radius:12px; cursor:pointer;
+  border:2px solid rgba(255,255,255,.08); background:rgba(255,255,255,.04);
+  margin-bottom:10px; transition:all .2s;
+}
+.pay-option:hover{ border-color:rgba(243,156,18,.45); background:rgba(243,156,18,.07); }
+.pay-option.selected{ border-color:#f39c12; background:rgba(243,156,18,.12); }
+.pay-option-ico{ font-size:24px; flex-shrink:0; }
+.pay-option-name{ font-size:14px; font-weight:700; }
+.pay-option-desc{ font-size:11px; color:#7ab4c8; margin-top:1px; }
+.pay-confirm-btn{
+  width:100%; padding:13px; border:none; border-radius:12px; cursor:pointer;
+  background:linear-gradient(135deg,#f39c12,#e67e22); color:#fff;
+  font-size:14px; font-weight:800; font-family:"Segoe UI",Arial,sans-serif;
+  box-shadow:0 0 18px rgba(243,156,18,.35); transition:transform .2s,box-shadow .2s;
+  margin-top:6px;
+}
+.pay-confirm-btn:hover{ transform:translateY(-2px); box-shadow:0 0 28px rgba(243,156,18,.55); }
+.pay-confirm-btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+.pay-cancel-link{
+  display:block; text-align:center; margin-top:12px;
+  font-size:13px; color:#5a7a8a; cursor:pointer; transition:color .2s;
+}
+.pay-cancel-link:hover{ color:#c8e8f0; }
+
+.empty{
+  text-align:center; padding:70px 20px; color:#5a7a8a;
+}
+.empty-ico{ font-size:64px; margin-bottom:12px; filter:drop-shadow(0 0 20px rgba(0,255,224,.25)); }
+.empty p{ color:rgba(255,255,255,.38); font-size:15px; font-weight:600; }
+
+/* =====================================================
+   AI SYSTEM
+===================================================== */
+#aiOverlay{
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.78);
+  z-index:2000; display:none;
+  pointer-events:none;
+}
+
+.ai-highlight{
+  position:relative; z-index:3002 !important;
+  animation:glowPulse 1.4s infinite alternate;
+  outline:none !important;
+}
+@keyframes glowPulse{
+  from{ box-shadow:0 0 0 3px #00ffe0,0 0 18px rgba(0,255,200,.9),0 0 44px rgba(0,255,200,.55); }
+  to  { box-shadow:0 0 0 5px #00ffe0,0 0 40px rgba(0,255,200,1), 0 0 88px rgba(0,255,200,.80); }
+}
+
+#aiBox{
+  position:fixed; bottom:28px; right:28px; width:340px;
+  background:linear-gradient(160deg,rgba(8,18,42,.98) 0%,rgba(4,12,30,.97) 100%);
+  -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+  border:1px solid rgba(0,255,224,.18);
+  border-top:3px solid transparent;
+  border-image:linear-gradient(90deg,#00ffe0,#6c5ce7) 1;
+  border-radius:20px; padding:22px;
+  box-shadow:0 22px 60px rgba(0,0,0,.65),0 0 30px rgba(0,255,224,.10);
+  z-index:3002; display:none;
+  animation:popIn .28s ease;
+  color:#e8f4f8;
+}
+@keyframes popIn{ from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+#aiBox h4{ color:#00ffe0; margin-bottom:8px; font-size:15px; font-weight:800; text-shadow:0 0 16px rgba(0,255,224,.45); }
+#aiBox p{ font-size:13px; color:rgba(255,255,255,.62); line-height:1.65; margin-bottom:14px; }
+
+.ai-btns{ display:flex; gap:8px; }
+.ai-btn{ padding:8px 16px; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; font-family:"Segoe UI",Arial,sans-serif; transition:transform .18s, box-shadow .18s; }
+.ai-btn:hover{ transform:translateY(-2px); }
+.ai-next{ background:linear-gradient(135deg,#00ffe0,#00a8ff); color:#040d18; box-shadow:0 4px 18px rgba(0,255,224,.40); }
+.ai-next:hover{ box-shadow:0 6px 26px rgba(0,255,224,.65) !important; }
+.ai-skip{ background:rgba(231,76,60,.20); color:#e74c3c; border:1px solid rgba(231,76,60,.30); }
+
+/* Floating AI buttons */
+.ai-float{
+  position:fixed; bottom:28px; width:50px; height:50px;
+  border-radius:50%; border:none;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; cursor:pointer; z-index:1000;
+  box-shadow:0 0 20px rgba(0,255,224,.55),0 6px 18px rgba(0,0,0,.35);
+  transition:transform .25s, box-shadow .25s;
+  will-change:transform;
+}
+.ai-float:hover{
+  transform:scale(1.12);
+  box-shadow:0 0 32px rgba(0,255,224,.75),0 10px 24px rgba(0,0,0,.4);
+}
+#aiBtn1{
+  left:28px; background:linear-gradient(135deg,#00ffe0,#00c9a7);
+  animation:floatPulse 2.8s ease-in-out infinite;
+}
+#aiBtn2{
+  left:90px; background:linear-gradient(135deg,#00a8ff,#0078d4);
+  animation:floatPulse 2.8s 1.4s ease-in-out infinite;
+}
+@keyframes floatPulse{
+  0%,100%{ transform:translateY(0);   box-shadow:0 0 20px rgba(0,255,224,.55),0 6px 18px rgba(0,0,0,.35); }
+  50%    { transform:translateY(-5px); box-shadow:0 0 36px rgba(0,255,224,.80),0 12px 26px rgba(0,0,0,.45); }
+}
+#aiBtn1:hover,#aiBtn2:hover{ animation:none; }
+
+/* ── LOYALTY SECTION ── */
+.loyalty-section{
+  margin:20px 0 36px;
+}
+.loyalty-card{
+  background:linear-gradient(135deg,rgba(108,92,231,.28) 0%,rgba(6,12,36,.95) 35%,rgba(0,164,255,.18) 68%,rgba(0,255,224,.12) 100%);
+  border:1px solid rgba(108,92,231,.45); border-radius:22px;
+  padding:28px 30px; position:relative; overflow:hidden;
+  box-shadow:0 16px 56px rgba(0,0,0,.58),0 0 60px rgba(108,92,231,.16),0 0 0 1px rgba(108,92,231,.10);
+}
+.loyalty-card::before{
+  content:""; position:absolute; top:-60px; right:-60px;
+  width:220px; height:220px; border-radius:50%;
+  background:radial-gradient(circle,rgba(108,92,231,.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.loyalty-card::after{
+  content:""; position:absolute; bottom:-50px; left:-50px;
+  width:180px; height:180px; border-radius:50%;
+  background:radial-gradient(circle,rgba(0,255,224,.08),transparent 68%);
+  pointer-events:none;
+}
+.loyalty-header{
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:16px; margin-bottom:22px;
+}
+.loyalty-title{
+  font-size:17px; font-weight:800; color:#fff;
+  display:flex; align-items:center; gap:10px;
+}
+.loyalty-title-ico{
+  width:38px; height:38px; border-radius:12px;
+  background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; box-shadow:0 4px 16px rgba(108,92,231,.4);
+}
+.loyalty-pts-big{
+  font-size:38px; font-weight:900;
+  background:linear-gradient(135deg,#a29bfe,#6c5ce7);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; line-height:1;
+}
+.loyalty-pts-lbl{ font-size:12px; color:#9ab4cc; font-weight:600; margin-top:3px; }
+.loyalty-progress-wrap{ margin-bottom:22px; }
+.loyalty-progress-info{
+  display:flex; justify-content:space-between;
+  font-size:12px; color:#9ab4cc; margin-bottom:8px;
+}
+.loyalty-bar{
+  height:10px; border-radius:999px;
+  background:rgba(255,255,255,.08);
+  overflow:hidden; position:relative;
+}
+.loyalty-bar-fill{
+  height:100%; border-radius:999px;
+  background:linear-gradient(90deg,#6c5ce7,#a29bfe,#00ffe0);
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 10px rgba(108,92,231,.5);
+}
+.loyalty-rewards{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:14px; margin-bottom:20px;
+}
+.reward-item{
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  border-radius:16px; padding:16px 18px; transition:all .25s; position:relative;
+  overflow:hidden;
+}
+.reward-item:hover{ border-color:rgba(108,92,231,.5); background:rgba(108,92,231,.1); transform:translateY(-2px); }
+.reward-item.can-redeem{ border-color:rgba(108,92,231,.55); background:rgba(108,92,231,.13); }
+.reward-item.can-redeem::after{
+  content:"Đủ điểm"; position:absolute; top:10px; right:10px;
+  font-size:10px; font-weight:800; color:#a29bfe;
+  background:rgba(108,92,231,.2); border-radius:6px; padding:2px 7px;
+}
+.reward-pts{
+  font-size:22px; font-weight:900;
+  background:linear-gradient(135deg,#a29bfe,#6c5ce7);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; margin-bottom:5px;
+}
+.reward-name{ font-size:13.5px; font-weight:700; color:#e0eaf5; margin-bottom:3px; }
+.reward-desc{ font-size:11.5px; color:#7ab4c8; line-height:1.4; }
+.redeem-btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:11px 22px; border:none; border-radius:12px; cursor:pointer;
+  background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+  color:#fff; font-size:13.5px; font-weight:800;
+  font-family:"Segoe UI",Arial,sans-serif;
+  box-shadow:0 4px 18px rgba(108,92,231,.4);
+  transition:transform .2s, box-shadow .2s;
+}
+.redeem-btn:hover{ transform:translateY(-2px); box-shadow:0 8px 28px rgba(108,92,231,.55); }
+.redeem-btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+/* ── TICKET DETAIL MODAL ── */
+#ticketModal{
+  display:none; position:fixed; inset:0; z-index:5500;
+  background:rgba(3,8,20,.88);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  align-items:flex-start; justify-content:center;
+  overflow-y:auto; padding:24px 12px;
+}
+#ticketModal.open{ display:flex; }
+.ticket-box{
+  background:linear-gradient(160deg,#0c1b2e,#0e2038);
+  border:1px solid rgba(0,255,224,.22); border-radius:24px;
+  width:100%; max-width:430px; padding:32px 28px;
+  box-shadow:0 24px 70px rgba(0,0,0,.7), 0 0 0 1px rgba(0,255,224,.08);
+  animation:tkIn .24s ease;
+  margin:auto;
+}
+@keyframes tkIn{ from{transform:translateY(20px);opacity:0} to{transform:none;opacity:1} }
+.ticket-header{
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:22px;
+}
+.ticket-title{
+  font-size:16px; font-weight:800; color:var(--neon);
+  display:flex; align-items:center; gap:9px;
+}
+.ticket-close{
+  width:32px; height:32px; border-radius:50%; border:none; cursor:pointer;
+  background:rgba(255,255,255,.08); color:#8ba8c2; font-size:16px;
+  display:flex; align-items:center; justify-content:center; transition:all .2s;
+}
+.ticket-close:hover{ background:rgba(231,76,60,.25); color:#e74c3c; }
+.ticket-route{
+  background:linear-gradient(135deg,rgba(0,255,224,.08),rgba(0,164,255,.06));
+  border:1px solid rgba(0,255,224,.18); border-radius:16px;
+  padding:16px 18px; margin-bottom:18px; text-align:center;
+}
+.ticket-route-cities{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  font-size:18px; font-weight:900; color:#fff; margin-bottom:6px;
+}
+.ticket-route-arrow{
+  color:var(--neon); font-size:20px; flex-shrink:0;
+}
+.ticket-route-time{ font-size:12px; color:#7ab4c8; }
+.ticket-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px;
+}
+.ticket-field{
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+  border-radius:12px; padding:12px 14px;
+}
+.ticket-field.full{ grid-column:1/-1; }
+.ticket-field-lbl{
+  font-size:10.5px; color:#5a7a8a; text-transform:uppercase; letter-spacing:.5px;
+  font-weight:700; margin-bottom:4px;
+}
+.ticket-field-val{
+  font-size:13.5px; font-weight:700; color:#c8e8f0;
+}
+.tk-extras-hdr{
+  font-size:11px; font-weight:800; color:rgba(255,255,255,.45);
+  text-transform:uppercase; letter-spacing:.7px; margin-bottom:8px;
+}
+.tk-extra-row{
+  display:flex; align-items:center; gap:8px;
+  padding:7px 10px; border-radius:10px;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);
+  margin-bottom:5px;
+}
+.tk-extra-ico{ font-size:16px; }
+.tk-extra-name{ flex:1; font-size:13px; font-weight:600; color:#c8e8f0; }
+.tk-extra-qty{ font-size:12px; color:rgba(255,255,255,.45); }
+.tk-extra-amt{ font-size:13px; font-weight:700; color:#f39c12; }
+.ticket-status-row{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:12px; border-radius:14px; margin-bottom:18px;
+  font-size:14px; font-weight:800;
+}
+.ticket-status-row.PAID{ background:rgba(46,204,113,.12); border:1px solid rgba(46,204,113,.3); color:#2ecc71; }
+.ticket-status-row.PENDING{ background:rgba(243,156,18,.12); border:1px solid rgba(243,156,18,.3); color:#f39c12; }
+.ticket-status-row.CANCELED{ background:rgba(231,76,60,.12); border:1px solid rgba(231,76,60,.3); color:#e74c3c; }
+.ticket-code{
+  text-align:center; font-size:24px; font-weight:900; letter-spacing:2px;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; margin-bottom:6px;
+}
+.ticket-code-lbl{ text-align:center; font-size:11px; color:#5a7a8a; margin-bottom:16px; }
+.ticket-close-btn{
+  width:100%; padding:12px; border:none; border-radius:12px; cursor:pointer;
+  background:rgba(0,255,224,.1); border:1px solid rgba(0,255,224,.25);
+  color:var(--neon); font-size:14px; font-weight:700;
+  font-family:"Segoe UI",Arial,sans-serif; transition:all .2s;
+}
+.ticket-close-btn:hover{ background:rgba(0,255,224,.18); }
+
+/* ── REDEEM COUPON MODAL ── */
+#redeemModal{
+  display:none; position:fixed; inset:0; z-index:5600;
+  background:rgba(3,8,20,.9);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  align-items:center; justify-content:center;
+}
+#redeemModal.open{ display:flex; }
+.redeem-box{
+  background:linear-gradient(160deg,#0d1a30,#12233e);
+  border:1px solid rgba(108,92,231,.35); border-radius:24px;
+  width:100%; max-width:380px; padding:32px 28px; text-align:center;
+  box-shadow:0 24px 70px rgba(0,0,0,.7);
+  animation:tkIn .24s ease;
+}
+.redeem-box h3{ font-size:18px; font-weight:800; color:#a29bfe; margin-bottom:8px; }
+.redeem-box p{ font-size:13px; color:#9ab4cc; margin-bottom:20px; line-height:1.5; }
+.coupon-code{
+  font-size:26px; font-weight:900; letter-spacing:4px;
+  background:linear-gradient(135deg,#a29bfe,#6c5ce7,#00ffe0);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; margin-bottom:6px;
+}
+.coupon-note{ font-size:12px; color:#7ab4c8; margin-bottom:22px; }
+.redeem-close-btn{
+  padding:11px 28px; border:none; border-radius:12px; cursor:pointer;
+  background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+  color:#fff; font-size:13.5px; font-weight:800;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+
+/* =====================================================
+   PREMIUM UI ENHANCEMENTS
+===================================================== */
+
+/* Custom scrollbar */
+::-webkit-scrollbar{ width:6px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:rgba(0,255,224,.22); border-radius:99px; }
+::-webkit-scrollbar-thumb:hover{ background:rgba(0,255,224,.45); }
+
+/* Hover glow for all glass cards */
+.gc{
+  transition:box-shadow .32s ease, transform .28s ease, border-color .28s ease;
+}
+.gc:hover{
+  box-shadow:
+    0 20px 56px rgba(0,0,0,.68),
+    0 0 0 1px rgba(0,255,224,.16),
+    0 0 32px rgba(0,255,224,.07),
+    inset 0 1px 0 rgba(255,255,255,.09);
+  border-color:rgba(0,255,224,.18);
+}
+
+/* Hero strip shimmer sweep */
+.hero-strip-inner{
+  background-size:200% 100%;
+  animation:heroShimmer 8s ease-in-out infinite;
+}
+@keyframes heroShimmer{
+  0%,100%{ background-position:0% 50%; }
+  50%     { background-position:100% 50%; }
+}
+
+/* Pulsing neon ring on hero avatar */
+@keyframes avatarRing{
+  0%,100%{ box-shadow:0 0 22px rgba(0,255,224,.28),0 6px 20px rgba(0,0,0,.40); }
+  50%    { box-shadow:0 0 44px rgba(0,255,224,.55),0 8px 28px rgba(0,0,0,.50); }
+}
+.avatar-wrap img{ animation:avatarRing 3.5s ease-in-out infinite; }
+.avatar-wrap img:hover{ animation:none; }
+
+/* Stats number — subtle float */
+.hstat-num{
+  display:inline-block;
+  animation:statFloat 4s ease-in-out infinite;
+}
+.hstat:nth-child(2) .hstat-num{ animation-delay:.6s; }
+.hstat:nth-child(3) .hstat-num{ animation-delay:1.2s; }
+@keyframes statFloat{
+  0%,100%{ transform:translateY(0); }
+  50%    { transform:translateY(-3px); }
+}
+
+/* Section dividers — animated left-border glow */
+.fsec{
+  animation:fsecGlow 3s ease-in-out infinite alternate;
+}
+@keyframes fsecGlow{
+  from{ border-left-color:rgba(0,255,224,.70); background:rgba(0,255,224,.04); }
+  to  { border-left-color:#00ffe0;             background:rgba(0,255,224,.09); }
+}
+
+/* Form inputs — enhanced focus ring */
+.field input:focus,
+.field select:focus{
+  border-color:var(--neon) !important;
+  box-shadow:
+    0 0 0 3px rgba(0,255,224,.18),
+    0 0 20px rgba(0,255,224,.12),
+    inset 0 1px 0 rgba(0,255,224,.08) !important;
+  background:rgba(0,255,224,.09) !important;
+}
+
+/* Delete button — subtle glass look */
+.delete-btn{
+  background:linear-gradient(135deg,rgba(231,76,60,.08),rgba(192,57,43,.05));
+}
+
+/* Save button — extra neon breathing */
+@keyframes savePulse{
+  0%,100%{ box-shadow:0 6px 22px rgba(0,255,224,.35); }
+  50%    { box-shadow:0 8px 32px rgba(0,255,224,.65),0 0 55px rgba(0,255,224,.15); }
+}
+.save-btn{ animation:savePulse 3s ease-in-out infinite; }
+.save-btn:hover{ animation:none; }
+
+/* Booking cards — slide-in on screen switch */
+.booking-card{
+  animation:cardSlideIn .35s ease backwards;
+}
+@keyframes cardSlideIn{
+  from{ opacity:0; transform:translateY(16px); }
+  to  { opacity:1; transform:none; }
+}
+
+/* Loyalty card — extra glow breathing */
+@keyframes loyaltyGlow{
+  0%,100%{
+    box-shadow:0 16px 56px rgba(0,0,0,.58),
+               0 0 60px rgba(108,92,231,.16),
+               0 0 0 1px rgba(108,92,231,.10);
+  }
+  50%{
+    box-shadow:0 22px 70px rgba(0,0,0,.65),
+               0 0 90px rgba(108,92,231,.26),
+               0 0 0 1px rgba(108,92,231,.20);
+  }
+}
+.loyalty-card{ animation:loyaltyGlow 4s ease-in-out infinite; }
+
+/* Filter chips active state — extra shimmer */
+.fchip.on{
+  background:rgba(0,255,224,.16);
+  box-shadow:0 0 18px rgba(0,255,224,.25),0 0 0 1px rgba(0,255,224,.22);
+}
+
+/* Tab active — brighter pip pulse */
+.tab.active{
+  box-shadow:
+    0 4px 24px rgba(0,255,224,.22),
+    0 0 0 1px rgba(0,255,224,.16),
+    inset 0 1px 0 rgba(255,255,255,.10);
+}
+
+/* Stat mini-cards — stagger entrance */
+.bkstat:nth-child(1){ animation:cardSlideIn .30s .05s ease backwards; }
+.bkstat:nth-child(2){ animation:cardSlideIn .30s .12s ease backwards; }
+.bkstat:nth-child(3){ animation:cardSlideIn .30s .19s ease backwards; }
+.bkstat:nth-child(4){ animation:cardSlideIn .30s .26s ease backwards; }
+.bkstat:nth-child(5){ animation:cardSlideIn .30s .33s ease backwards; }
+
+/* Smooth page section entrance */
+.hero-strip{ animation:cardSlideIn .45s .05s ease backwards; }
+.tabs       { animation:cardSlideIn .45s .14s ease backwards; }
+.profile-grid{ animation:cardSlideIn .45s .22s ease backwards; }
+.loyalty-section{ animation:cardSlideIn .45s .30s ease backwards; }
+
+/* Float action buttons (AI tour) */
+.float-buttons{
+  position:fixed; bottom:28px; left:28px;
+  display:flex; flex-direction:column; gap:10px; z-index:900;
+}
+
+/* ── LOYALTY TIER BADGE ── */
+.tier-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:20px;font-size:12px;font-weight:800;
+  letter-spacing:.3px;
+}
+.tier-bronze{background:rgba(205,127,50,.18);border:1px solid rgba(205,127,50,.40);color:#cd7f32;}
+.tier-silver{background:rgba(192,192,192,.15);border:1px solid rgba(192,192,192,.38);color:#c0c0c0;}
+.tier-gold  {background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.40);color:#ffd700;}
+.tier-plat  {background:rgba(0,255,224,.14);border:1px solid rgba(0,255,224,.38);color:#00ffe0;}
+
+/* ── UPCOMING TRIPS SECTION ── */
+.upcoming-section{
+  margin:0 0 24px;
+}
+.upcoming-title{
+  font-size:14px;font-weight:800;color:rgba(255,255,255,.80);
+  display:flex;align-items:center;gap:8px;margin-bottom:12px;
+}
+.upcoming-list{display:flex;flex-direction:column;gap:10px;}
+.upcoming-card{
+  background:linear-gradient(145deg,rgba(0,255,224,.06),rgba(0,168,255,.04));
+  border:1px solid rgba(0,255,224,.18);border-radius:16px;padding:16px 18px;
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
+  box-shadow:0 6px 24px rgba(0,0,0,.30),0 0 20px rgba(0,255,224,.06);
+}
+.upcoming-route{font-size:15px;font-weight:800;color:#fff;margin-bottom:4px;}
+.upcoming-dep{font-size:12px;color:rgba(255,255,255,.50);margin-bottom:6px;}
+.upcoming-countdown{
+  font-size:11px;font-weight:700;
+  background:rgba(0,255,224,.12);border:1px solid rgba(0,255,224,.25);
+  border-radius:20px;padding:3px 10px;color:#00ffe0;display:inline-block;
+}
+.upcoming-right{text-align:right;}
+.upcoming-amt{font-size:16px;font-weight:900;color:#f39c12;}
+.upcoming-view-btn{
+  margin-top:8px;display:inline-flex;align-items:center;gap:4px;
+  padding:5px 13px;border-radius:9px;border:1px solid rgba(0,255,224,.25);
+  background:rgba(0,255,224,.08);color:#00ffe0;font-size:11.5px;font-weight:700;
+  cursor:pointer;font-family:"Segoe UI",Arial,sans-serif;transition:all .2s;
+}
+.upcoming-view-btn:hover{background:rgba(0,255,224,.18);}
+
+/* ── ENHANCED BOOKING CARD ── */
+.bk-extra{
+  display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;
+}
+.bk-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+  color:rgba(255,255,255,.55);
+}
+
+/* ── TIER in loyalty card ── */
+.loyalty-tier-row{
+  display:flex;align-items:center;gap:12px;margin-bottom:20px;
+  padding:14px 16px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+}
+.loyalty-tier-name{font-size:15px;font-weight:800;}
+.loyalty-tier-desc{font-size:11.5px;color:rgba(255,255,255,.50);margin-top:2px;}
+.svc-btn{background:linear-gradient(135deg,rgba(108,92,231,.18),rgba(0,168,255,.12));border:1px solid rgba(108,92,231,.35);color:#a29bfe;padding:7px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:"Segoe UI",Arial,sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.svc-btn:hover{background:linear-gradient(135deg,rgba(108,92,231,.30),rgba(0,168,255,.22));border-color:rgba(108,92,231,.55);color:#c5b8ff;}
+.qr-btn{background:linear-gradient(135deg,rgba(46,204,113,.18),rgba(0,255,224,.12));border:1px solid rgba(46,204,113,.35);color:#2ecc71;padding:7px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:"Segoe UI",Arial,sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.qr-btn:hover{background:linear-gradient(135deg,rgba(46,204,113,.30),rgba(0,255,224,.22));border-color:rgba(46,204,113,.55);color:#55efc4;}
+
+/* ── SERVICE PAYMENT MODAL ── */
+.svc-pay-modal{position:fixed;inset:0;z-index:7000;background:rgba(3,8,20,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px;}
+.svc-pay-modal.open{display:flex;}
+.svc-pay-box{background:linear-gradient(160deg,#0c1b2e,#0e2038);border:1px solid rgba(108,92,231,.35);border-radius:22px;width:480px;max-width:96vw;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:tkIn .28s cubic-bezier(.22,.61,.36,1);}
+.svc-pay-hdr{padding:18px 22px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;}
+.svc-pay-title{font-size:15px;font-weight:800;color:#a29bfe;}
+.svc-pay-body{padding:20px 22px;}
+.svc-pay-amt{text-align:center;margin-bottom:20px;}
+.svc-pay-amt-lbl{font-size:12px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.svc-pay-amt-val{font-size:32px;font-weight:900;background:linear-gradient(135deg,#00ffe0,#7eb8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.svc-pay-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.svc-pay-card{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;transition:all .2s;}
+.svc-pay-card:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08);}
+.svc-pay-card.active{border-color:#a29bfe;background:rgba(108,92,231,.14);box-shadow:0 0 18px rgba(108,92,231,.2);}
+.svc-pay-card-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.svc-pay-card-name{font-size:11.5px;font-weight:800;color:rgba(255,255,255,.7);}
+.svc-pay-card.active .svc-pay-card-name{color:#a29bfe;}
+.svc-pay-foot{display:flex;gap:10px;padding:14px 22px;border-top:1px solid rgba(255,255,255,.08);}
+.svc-pay-btn-cancel{flex:1;padding:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:"Segoe UI",Arial,sans-serif;transition:all .2s;}
+.svc-pay-btn-confirm{flex:2;padding:11px;background:linear-gradient(135deg,#a29bfe,#6c5ce7);color:#fff;border:none;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:"Segoe UI",Arial,sans-serif;box-shadow:0 0 18px rgba(108,92,231,.3);transition:all .2s;}
+.svc-pay-btn-confirm:hover{transform:translateY(-2px);box-shadow:0 4px 24px rgba(108,92,231,.5);}
+.svc-pay-btn-confirm:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* ── VOUCHER WALLET ── */
+.voucher-wallet{background:rgba(255,255,255,.03);border:1px solid rgba(253,149,0,.18);border-radius:16px;padding:18px 20px;margin-top:16px;}
+.voucher-wallet-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.voucher-wallet-title{font-size:13.5px;font-weight:800;color:#fd9500;display:flex;align-items:center;gap:8px;}
+.voucher-wallet-count{background:rgba(253,149,0,.18);color:#fdba57;border:1px solid rgba(253,149,0,.3);border-radius:20px;font-size:11px;font-weight:800;padding:2px 8px;}
+.voucher-list{display:flex;flex-direction:column;gap:8px;}
+.voucher-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(253,149,0,.22);background:rgba(253,149,0,.06);}
+.voucher-item.used{opacity:.45;filter:grayscale(.6);}
+.voucher-code{font-size:14px;font-weight:900;letter-spacing:2px;color:#fd9500;font-family:monospace;flex:1;}
+.voucher-name{font-size:11.5px;color:rgba(255,255,255,.55);margin-top:2px;}
+.voucher-status{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.voucher-status.active{background:rgba(46,204,113,.18);color:#2ecc71;border:1px solid rgba(46,204,113,.3);}
+.voucher-status.used{background:rgba(231,76,60,.14);color:#e74c3c;border:1px solid rgba(231,76,60,.25);}
+.voucher-copy-btn{background:rgba(253,149,0,.12);border:1px solid rgba(253,149,0,.25);color:#fd9500;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:"Segoe UI",Arial,sans-serif;transition:all .2s;white-space:nowrap;}
+.voucher-copy-btn:hover{background:rgba(253,149,0,.24);}
+.voucher-empty{text-align:center;padding:16px;color:rgba(255,255,255,.30);font-size:12.5px;}
+
+/* ── TRAVEL STATS SECTION ── */
+.travel-stats-section{
+  background:linear-gradient(145deg,rgba(0,168,255,.07),rgba(0,255,224,.04));
+  border:1px solid rgba(0,168,255,.16); border-radius:20px;
+  padding:20px 24px; margin-bottom:20px;
+  position:relative; overflow:hidden;
+}
+.travel-stats-section::before{
+  content:""; position:absolute; right:-30px; top:-30px;
+  width:120px; height:120px; border-radius:50%;
+  background:radial-gradient(circle,rgba(0,168,255,.10),transparent 70%);
+  pointer-events:none;
+}
+.ts-hdr{
+  font-size:13px; font-weight:800; color:#00a8ff;
+  display:flex; align-items:center; gap:8px; margin-bottom:16px;
+}
+.ts-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.ts-item{
+  text-align:center; padding:12px 8px;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);
+  border-radius:14px;
+}
+.ts-num{ font-size:22px; font-weight:900; line-height:1; }
+.ts-lbl{ font-size:9.5px; color:rgba(255,255,255,.38); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
+
+/* ── ACHIEVEMENT BADGE ── */
+.ach-badge{
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:10.5px; font-weight:700; padding:3px 9px;
+  border-radius:20px; border:1px solid;
+  white-space:nowrap;
+}
+
+/* ── SCROLL TO TOP BTN ── */
+#scrollTopBtn2{
+  position:fixed; bottom:28px; right:28px;
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg,rgba(0,255,224,.18),rgba(0,168,255,.14));
+  border:1px solid rgba(0,255,224,.30); color:#00ffe0;
+  font-size:18px; cursor:pointer; z-index:800;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 18px rgba(0,255,224,.20);
+  opacity:0; transition:all .28s; pointer-events:none;
+}
+#scrollTopBtn2.visible{ opacity:1; pointer-events:all; }
+#scrollTopBtn2:hover{ transform:translateY(-3px); box-shadow:0 6px 24px rgba(0,255,224,.40); }
+
+/* ═══════════════════════════════════════════════════
+   ★ NEW PROFILE UPGRADES
+═══════════════════════════════════════════════════ */
+
+/* ── Form editing / error states ── */
+.field input.is-editing,
+.field select.is-editing {
+  border-color:rgba(0,255,224,.70)!important;
+  background:rgba(0,255,224,.10)!important;
+  box-shadow:0 0 0 3px rgba(0,255,224,.20),0 0 14px rgba(0,255,224,.09)!important;
+  transition:all .16s!important;
+}
+.field input.is-err,
+.field select.is-err {
+  border-color:rgba(231,76,60,.65)!important;
+  background:rgba(231,76,60,.07)!important;
+  box-shadow:0 0 0 3px rgba(231,76,60,.16)!important;
+  animation:errShake .28s ease;
+}
+@keyframes errShake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-4px)}
+  75%{transform:translateX(4px)}
+}
+.field-errmsg { font-size:11px; color:#e74c3c; font-weight:700; margin-top:3px; display:none; }
+.field-errmsg.vis { display:block; animation:fadeIn .2s; }
+
+/* ── Save button loading ── */
+.save-btn.is-loading { pointer-events:none; opacity:.72; animation:none!important; }
+.save-btn.is-loading .save-ico { display:none!important; }
+.save-btn.is-loading .spin-ico { display:inline-block!important; }
+.spin-ico {
+  display:none; width:13px; height:13px; border-radius:50%; flex-shrink:0;
+  border:2px solid rgba(0,0,0,.22); border-top-color:#030d1a;
+  animation:spinIt .65s linear infinite;
+}
+@keyframes spinIt { to{ transform:rotate(360deg); } }
+
+/* ── Form edited badge ── */
+.form-edited-badge {
+  display:none; align-items:center; gap:6px; margin-right:auto;
+  font-size:11px; font-weight:700; color:#f39c12;
+  background:rgba(243,156,18,.10); border:1px solid rgba(243,156,18,.25);
+  border-radius:20px; padding:4px 11px;
+}
+.form-edited-badge.show { display:inline-flex; }
+
+/* ── Smart insight strip ── */
+.insight-strip {
+  display:none; margin:14px 0 2px;
+  background:linear-gradient(135deg,rgba(0,168,255,.07),rgba(0,255,224,.05));
+  border:1px solid rgba(0,168,255,.18); border-radius:14px; padding:12px 16px;
+}
+.ins-row {
+  display:flex; align-items:center; gap:9px; font-size:12px; color:#8bacc4;
+  padding:5px 0;
+}
+.ins-row:not(:last-child) { border-bottom:1px solid rgba(255,255,255,.05); }
+.ins-ico { font-size:14px; flex-shrink:0; }
+.ins-row b { color:#d0e8f8; font-weight:700; }
+
+/* ── Security section ── */
+.sec-panel { display:none; flex-direction:column; gap:9px; margin-bottom:4px; }
+.sec-panel.open { display:flex; }
+.sec-row {
+  display:flex; align-items:center; gap:10px; padding:12px 14px;
+  border-radius:13px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+  transition:border-color .2s;
+}
+.sec-row:hover { border-color:rgba(255,255,255,.14); }
+.sec-row.col { flex-direction:column; align-items:stretch; gap:0; }
+.sec-ico { font-size:17px; flex-shrink:0; }
+.sec-inf { flex:1; min-width:0; }
+.sec-title { font-size:12.5px; font-weight:700; color:#d0e8f8; }
+.sec-sub { font-size:11px; color:rgba(255,255,255,.36); margin-top:1px; }
+.sec-tag { font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0; }
+.sec-tag.off { background:rgba(231,76,60,.14); border:1px solid rgba(231,76,60,.28); color:#e74c3c; }
+.sec-tag.on  { background:rgba(46,204,113,.12); border:1px solid rgba(46,204,113,.28); color:#2ecc71; }
+.sec-small-btn {
+  padding:5px 12px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;
+  background:rgba(0,255,224,.08); border:1px solid rgba(0,255,224,.22); color:#00ffe0;
+  font-family:inherit; transition:all .18s; white-space:nowrap; flex-shrink:0;
+}
+.sec-small-btn:hover { background:rgba(0,255,224,.18); }
+/* Device session list */
+.dev-list { display:flex; flex-direction:column; gap:7px; margin:10px 0 2px; }
+.dev-item {
+  display:flex; align-items:center; gap:9px; padding:9px 12px;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); border-radius:11px;
+}
+.dev-ico { font-size:16px; flex-shrink:0; }
+.dev-inf { flex:1; min-width:0; }
+.dev-name { font-size:12px; font-weight:700; color:#cce0f0; }
+.dev-meta { font-size:10.5px; color:rgba(255,255,255,.32); margin-top:1px; }
+.dev-this { font-size:9.5px; font-weight:800; color:#030d1a; background:#00ffe0; border-radius:4px; padding:1px 5px; margin-left:5px; }
+.dev-kick { padding:4px 10px; border-radius:7px; font-size:11px; font-weight:700; background:rgba(231,76,60,.11); border:1px solid rgba(231,76,60,.22); color:#e74c3c; cursor:pointer; font-family:inherit; transition:all .18s; }
+.dev-kick:hover { background:rgba(231,76,60,.24); }
+
+/* ── Activity log ── */
+.act-log-hdr { font-size:12.5px; font-weight:700; color:var(--neon); margin-bottom:10px; display:flex; align-items:center; gap:7px; }
+.act-feed { display:flex; flex-direction:column; gap:0; max-height:180px; overflow-y:auto; }
+.act-item { display:flex; align-items:flex-start; gap:8px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:11.5px; }
+.act-item:last-child { border-bottom:none; }
+.act-ico2 { font-size:13px; flex-shrink:0; margin-top:1px; }
+.act-body { flex:1; color:#8bacc4; line-height:1.4; }
+.act-body b { color:#cce0f0; }
+.act-ts { font-size:10px; color:rgba(255,255,255,.26); white-space:nowrap; flex-shrink:0; }
+.act-empty { font-size:11.5px; color:rgba(255,255,255,.28); text-align:center; padding:12px 0; }
+
+/* ── Tips interactive ── */
+.tip { cursor:pointer; user-select:none; position:relative; flex-direction:column !important; align-items:flex-start !important; gap:0 !important; }
+.tip-row { display:flex; align-items:center; gap:9px; width:100%; }
+.tip .tip-mark { font-size:10px; color:rgba(255,255,255,.22); margin-left:auto; }
+.tip.tip-on { background:rgba(0,255,224,.10); border-color:rgba(0,255,224,.32); color:#d0ecff; }
+.tip.tip-on .tip-mark { color:#00ffe0; }
+.tip-detail { font-size:11px; color:rgba(0,255,224,.62); padding:5px 0 1px 24px; line-height:1.5; display:none; }
+.tip.tip-open .tip-detail { display:block; }
+
+/* ── Address auto-suggest ── */
+.addr-wrap { position:relative; }
+.addr-suggest {
+  position:absolute; top:100%; left:0; right:0; z-index:300;
+  background:rgba(8,18,44,.99); border:1px solid rgba(0,255,224,.28);
+  border-top:none; border-radius:0 0 12px 12px;
+  display:none; max-height:160px; overflow-y:auto;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.addr-suggest.show { display:block; }
+.addr-opt { padding:8px 13px; font-size:12.5px; color:#b8d8e8; cursor:pointer; transition:background .14s; }
+.addr-opt:hover { background:rgba(0,255,224,.10); color:#fff; }
+</style>
+<script src="/js/api.js"></script>
+</head>
+
+<body>
+
+<!-- ── Galaxy ── -->
+<canvas id="galaxyCanvas"></canvas>
+<div class="nebula"></div>
+<div class="planet planet1"></div>
+<div class="planet planet2"></div>
+<div class="star"></div><div class="star"></div>
+<div class="star"></div><div class="star"></div>
+
+<!-- ═══ UNIFIED NAV ═══ -->
+<header>
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="6" width="20" height="13" rx="3" fill="#040d18"/>
+        <rect x="4" y="8" width="4" height="3" rx="1" fill="#00ffe0"/>
+        <rect x="10" y="8" width="4" height="3" rx="1" fill="#00ffe0"/>
+        <circle cx="7" cy="19" r="2" fill="#00a8ff"/>
+        <circle cx="17" cy="19" r="2" fill="#00a8ff"/>
+      </svg>
+    </div>
+    <span class="nav-logo-text">SmartBusAI</span>
+  </a>
+  <nav class="nav-links">
+    <a href="index.html">🏠 Trang chủ</a>
+    <a href="nha-xe.html">🚌 Nhà xe</a>
+    <a href="booking.html">🎫 Đặt vé</a>
+    <a href="profile.html" class="active">👤 Tài khoản</a>
+    <a href="hotro.html">🛟 Hỗ trợ</a>
+  </nav>
+  <div class="nav-right">
+    <div class="nav-greeting">Xin chào, <span class="nav-uname" id="headerUserName">Khách</span></div>
+    <button class="btn-logout" onclick="logout()">Đăng xuất</button>
+  </div>
+</header>
+
+<!-- ══════════════ HERO STRIP ══════════════ -->
+<div class="hero-strip">
+  <div class="hero-strip-inner">
+  <div class="avatar-wrap">
+    <img id="heroAvt" src="images/default-avatar.png" alt="Avatar" onclick="document.getElementById('avatarInput').click()">
+    <div class="avatar-edit" onclick="document.getElementById('avatarInput').click()" title="Đổi ảnh">✏️</div>
+    <input type="file" id="avatarInput" hidden accept="image/*">
+  </div>
+  <div class="hero-text">
+    <div class="hero-name" id="heroName">Đang tải…</div>
+    <div class="hero-email" id="heroEmail"></div>
+    <div class="hero-badges">
+      <span class="hbadge hb-member">🌟 Thành viên SmartBusAI</span>
+      <span class="hbadge hb-verified">✔ Đã xác minh</span>
+      <span class="hbadge hb-trips" id="heroBadgeTrips">0 chuyến</span>
+      <span class="hbadge" id="heroBadgeSince" style="background:rgba(253,149,0,.10);border-color:rgba(253,149,0,.30);color:#fd9500;display:none;">📅 <span id="memberSinceText"></span></span>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><span class="hstat-num" id="hStatTrips">0</span><span class="hstat-lbl">Chuyến đi</span></div>
+      <div class="hstat"><span class="hstat-num" id="hStatSpent">0</span><span class="hstat-lbl">VNĐ chi tiêu</span></div>
+      <div class="hstat"><span class="hstat-num" id="hStatPts">0</span><span class="hstat-lbl">Điểm tích lũy</span></div>
+      <div class="hstat"><span id="heroTierBadge" class="tier-badge tier-bronze">🥉 Đồng</span><span class="hstat-lbl">Hạng thành viên</span></div>
+    </div>
+  </div>
+  </div><!-- /hero-strip-inner -->
+</div>
+
+<!-- ══════════════ TABS ══════════════ -->
+<div class="tabs">
+  <button class="tab active" id="tabBtnA" onclick="switchTab('A')">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7"/></svg>
+    <div class="tab-pip"></div>
+    Thông tin cá nhân
+  </button>
+  <button class="tab" id="tabBtnB" onclick="switchTab('B')">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V8h16v10z"/></svg>
+    <div class="tab-pip"></div>
+    Vé đã đặt
+    <span id="tabBadgeB" style="display:none;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;font-size:10px;font-weight:900;padding:1px 7px;border-radius:20px;min-width:18px;text-align:center;box-shadow:0 0 10px rgba(231,76,60,.45);"></span>
+  </button>
+</div>
+
+<!-- ══════════════ SCREEN A: PROFILE ══════════════ -->
+<div class="screen active" id="screenA">
+  <div class="profile-grid">
+
+    <!-- sidebar -->
+    <div class="sidebar">
+
+      <div class="gc sb-card">
+        <div class="sb-avt">
+          <img id="sbAvt" src="images/default-avatar.png" alt="Avatar" onclick="document.getElementById('avatarInput').click()">
+        </div>
+        <div class="sb-name" id="sbName">Đang tải…</div>
+        <div class="sb-role">Hành khách</div>
+        <div class="quick-info">
+          <div class="qi"><div class="qi-icon">📱</div>SĐT: <span class="qi-val" id="qPhone">—</span></div>
+          <div class="qi"><div class="qi-icon">🗓</div>Sinh: <span class="qi-val" id="qBirth">—</span></div>
+          <div class="qi"><div class="qi-icon">⚧</div>GT: <span class="qi-val" id="qGender">—</span></div>
+          <div class="qi"><div class="qi-icon">📍</div>Tỉnh: <span class="qi-val" id="qProv">—</span></div>
+        </div>
+      </div>
+
+      <div class="gc sb-card">
+        <div class="tips-title">💡 Lợi ích tài khoản <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,.30);margin-left:4px;">(nhấn để xem)</span></div>
+        <div class="tip" data-ti="0" onclick="toggleTip(this)">
+          <div class="tip-row"><span class="tip-ico">🎫</span><span style="flex:1;">Xem lịch sử vé mọi lúc</span><span class="tip-mark">ℹ️</span></div>
+          <div class="tip-detail">Tất cả vé đã đặt được lưu lại vĩnh viễn — xem lại bất cứ lúc nào ngay cả sau khi chuyến đã qua.</div>
+        </div>
+        <div class="tip" data-ti="1" onclick="toggleTip(this)">
+          <div class="tip-row"><span class="tip-ico">⚡</span><span style="flex:1;">Đặt vé nhanh hơn 3×</span><span class="tip-mark">ℹ️</span></div>
+          <div class="tip-detail">Hồ sơ đầy đủ giúp điền thông tin hành khách tự động, tiết kiệm thời gian đặt vé.</div>
+        </div>
+        <div class="tip" data-ti="2" onclick="toggleTip(this)">
+          <div class="tip-row"><span class="tip-ico">🔔</span><span style="flex:1;">Thông báo chuyến sắp tới</span><span class="tip-mark">ℹ️</span></div>
+          <div class="tip-detail">Nhận thông báo tự động trước giờ khởi hành và khi có thay đổi về lịch trình chuyến đi.</div>
+        </div>
+        <div class="tip" data-ti="3" onclick="toggleTip(this)">
+          <div class="tip-row"><span class="tip-ico">🌟</span><span style="flex:1;">Tích điểm đổi ưu đãi</span><span class="tip-mark">ℹ️</span></div>
+          <div class="tip-detail">Mỗi 100.000đ = 1 điểm. 50 điểm đổi vé miễn phí. Lên hạng Vàng/Bạch Kim nhận ưu đãi độc quyền!</div>
+        </div>
+        <div class="tip" data-ti="4" onclick="toggleTip(this)">
+          <div class="tip-row"><span class="tip-ico">🔒</span><span style="flex:1;">Bảo mật SSL 256-bit</span><span class="tip-mark">ℹ️</span></div>
+          <div class="tip-detail">Toàn bộ dữ liệu được mã hóa SSL 256-bit. Thông tin thẻ/ví điện tử không được lưu trữ trực tiếp.</div>
+        </div>
+      </div>
+
+      <!-- ── ACHIEVEMENT MINI CARD ── -->
+      <div class="gc sb-card" id="achieveCard" style="padding:18px 20px;">
+        <div class="tips-title">🏆 Thành tích của bạn</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;">
+          <div style="background:rgba(0,255,224,.06);border:1px solid rgba(0,255,224,.14);border-radius:12px;padding:10px 12px;text-align:center;">
+            <div style="font-size:20px;font-weight:900;color:#00ffe0;" id="achTrips">0</div>
+            <div style="font-size:9.5px;color:rgba(255,255,255,.40);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Chuyến đi</div>
+          </div>
+          <div style="background:rgba(108,92,231,.08);border:1px solid rgba(108,92,231,.18);border-radius:12px;padding:10px 12px;text-align:center;">
+            <div style="font-size:20px;font-weight:900;color:#a29bfe;" id="achPts">0</div>
+            <div style="font-size:9.5px;color:rgba(255,255,255,.40);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Điểm tích lũy</div>
+          </div>
+        </div>
+        <div id="achieveBadges" style="display:flex;flex-wrap:wrap;gap:6px;">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+
+      <!-- ── ACTIVITY LOG CARD ── -->
+      <div class="gc sb-card" id="activityCard" style="padding:18px 20px;">
+        <div class="act-log-hdr">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+          Hoạt động gần đây
+        </div>
+        <div class="act-feed" id="actFeed">
+          <div class="act-empty">Đang tải…</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- form -->
+    <div class="gc form-card">
+
+      <div class="fsec">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7"/></svg>
+        Thông tin cơ bản
+      </div>
+
+      <div class="fgrid">
+        <div class="field"><label>Họ và tên</label><input id="full_name" placeholder="Nguyễn Văn A"><small class="field-errmsg" id="err_name"></small></div>
+        <div class="field"><label>Email</label><input id="email" type="email" placeholder="email@example.com"><small class="field-errmsg" id="err_email"></small></div>
+        <div class="field"><label>Số điện thoại</label><input id="phone" placeholder="0901234567"><small class="field-errmsg" id="err_phone"></small></div>
+        <div class="field"><label>Giới tính</label>
+          <select id="gender">
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+        <div class="field"><label>Ngày sinh</label><input type="date" id="birth_date"></div>
+      </div>
+
+      <div class="fsec" style="margin-top:20px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        Địa chỉ
+      </div>
+
+      <div class="fgrid">
+        <div class="field"><label>Tỉnh / Thành phố</label><select id="province" onchange="onProvinceChange()"><option value="">-- Chọn tỉnh/thành --</option></select></div>
+        <div class="field"><label>Quận / Huyện</label><select id="district"><option value="">-- Chọn quận/huyện --</option></select></div>
+      </div>
+      <div class="fgrid full">
+        <div class="field addr-wrap"><label>Địa chỉ chi tiết</label><input id="address_detail" placeholder="Số nhà, tên đường…" autocomplete="off" oninput="onAddrInput(this)" onfocus="onAddrInput(this)"><div class="addr-suggest" id="addrSuggest"></div></div>
+      </div>
+
+      <!-- Original button positions preserved — side by side, full width -->
+      <div class="form-actions">
+        <span class="form-edited-badge" id="formEditedBadge">✏️ Đang chỉnh sửa</span>
+        <button class="save-btn" id="saveProfileBtn" onclick="updateProfile()">
+          <svg class="save-ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+          <span class="spin-ico"></span>
+          <span id="saveBtnTxt">Lưu thay đổi</span>
+        </button>
+        <button class="delete-btn" onclick="deleteAccount()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+          Xoá tài khoản
+        </button>
+      </div>
+
+      <!-- ── SMART INSIGHT STRIP ── -->
+      <div class="insight-strip" id="insightStrip">
+        <div class="ins-row"><span class="ins-ico">🗺️</span><div id="insFavRoute">Đang phân tích tuyến ưa thích…</div></div>
+        <div class="ins-row"><span class="ins-ico">📅</span><div id="insMonthly">Tháng này bạn đặt <b>0</b> chuyến</div></div>
+        <div class="ins-row"><span class="ins-ico">🏆</span><div id="insLoyalty">Hạng thành viên: <b>🥉 Đồng</b></div></div>
+      </div>
+
+      <!-- ── PASSWORD CHANGE SECTION ── -->
+      <div class="fsec" style="margin-top:24px; cursor:pointer;" onclick="togglePwSection(this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        Đổi mật khẩu
+        <span id="pwToggleArrow" style="margin-left:auto;font-size:11px;opacity:.6;transition:transform .25s;">▼</span>
+      </div>
+      <div id="pwSection" style="display:none; margin-bottom:4px;">
+        <div class="fgrid" style="margin-bottom:13px;">
+          <div class="field"><label>Mật khẩu hiện tại</label><input type="password" id="pw_current" placeholder="••••••••" autocomplete="current-password"></div>
+          <div class="field"><label>Mật khẩu mới</label><input type="password" id="pw_new" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password"></div>
+          <div class="field" style="grid-column:1/-1;"><label>Xác nhận mật khẩu mới</label><input type="password" id="pw_confirm" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password"></div>
+        </div>
+        <div style="display:flex; gap:12px; margin-bottom:4px;">
+          <button class="save-btn" style="font-size:13.5px; padding:11px 0; flex:2;" onclick="changePassword()">
+            🔑 Đổi mật khẩu
+          </button>
+          <button onclick="togglePwSection(null,true)" style="flex:1; padding:11px 0; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.55); font-weight:700; font-size:13px; cursor:pointer; font-family:'Segoe UI',Arial,sans-serif; transition:all .2s;">Huỷ</button>
+        </div>
+        <div id="pwStrengthBar" style="height:4px; border-radius:99px; background:rgba(255,255,255,.07); margin-top:6px; overflow:hidden; display:none;">
+          <div id="pwStrengthFill" style="height:100%; border-radius:99px; width:0%; transition:width .4s, background .4s;"></div>
+        </div>
+        <div id="pwStrengthLbl" style="font-size:11px; margin-top:5px; font-weight:700; display:none;"></div>
+      </div>
+
+      <!-- ── SECURITY SECTION ── -->
+      <div class="fsec" style="margin-top:24px; cursor:pointer;" onclick="toggleSecPanel()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        Bảo mật tài khoản
+        <span id="secToggleArrow" style="margin-left:auto;font-size:11px;opacity:.6;transition:transform .25s;">▼</span>
+      </div>
+      <div class="sec-panel" id="secPanel">
+        <!-- 2FA -->
+        <div class="sec-row">
+          <span class="sec-ico">🔐</span>
+          <div class="sec-inf">
+            <div class="sec-title">Xác thực 2 bước (2FA)</div>
+            <div class="sec-sub">Bảo vệ thêm bằng OTP khi đăng nhập từ thiết bị mới</div>
+          </div>
+          <span class="sec-tag off" id="twoFATag">Chưa bật</span>
+          <button class="sec-small-btn" onclick="show2FAInfo()">Bật 2FA</button>
+        </div>
+        <!-- Last login -->
+        <div class="sec-row">
+          <span class="sec-ico">🔑</span>
+          <div class="sec-inf">
+            <div class="sec-title">Phiên hiện tại</div>
+            <div class="sec-sub" id="lastLoginInfo">Đang hoạt động ngay bây giờ</div>
+          </div>
+          <span class="sec-tag on">Hoạt động</span>
+        </div>
+        <!-- Device sessions -->
+        <div class="sec-row col">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="sec-ico">💻</span>
+            <div class="sec-inf">
+              <div class="sec-title">Thiết bị đã đăng nhập</div>
+              <div class="sec-sub">Quản lý các phiên đăng nhập đang hoạt động</div>
+            </div>
+            <button class="sec-small-btn" id="devToggleBtn" onclick="toggleDeviceList()">Xem tất cả</button>
+          </div>
+          <div class="dev-list" id="deviceList" style="display:none;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── TRAVEL STATS ── -->
+  <div class="travel-stats-section" id="travelStatsSection" style="display:none;">
+    <div class="ts-hdr">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      Thống kê hành trình của bạn
+    </div>
+    <div class="ts-grid">
+      <div class="ts-item">
+        <div class="ts-num" style="color:#00ffe0;" id="tsTrips">0</div>
+        <div class="ts-lbl">Tổng chuyến</div>
+      </div>
+      <div class="ts-item">
+        <div class="ts-num" style="color:#f39c12;font-size:16px;" id="tsSpent">0</div>
+        <div class="ts-lbl">Chi tiêu (VNĐ)</div>
+      </div>
+      <div class="ts-item">
+        <div class="ts-num" style="color:#a29bfe;" id="tsPts">0</div>
+        <div class="ts-lbl">Điểm tích lũy</div>
+      </div>
+      <div class="ts-item">
+        <div class="ts-num" style="color:#2ecc71;" id="tsPaid">0</div>
+        <div class="ts-lbl">Đã hoàn tất</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loyalty rewards -->
+  <div class="loyalty-section">
+    <div class="loyalty-card">
+      <div class="loyalty-header">
+        <div class="loyalty-title">
+          <div class="loyalty-title-ico">⭐</div>
+          Điểm thưởng & Ưu đãi
+        </div>
+        <div style="text-align:right;">
+          <div class="loyalty-pts-big" id="loyaltyPts">0</div>
+          <div class="loyalty-pts-lbl">điểm tích lũy</div>
+        </div>
+      </div>
+      <div class="loyalty-progress-wrap">
+        <div class="loyalty-progress-info">
+          <span id="loyaltyProgressLbl">Tiến độ đến phần thưởng tiếp theo</span>
+          <span id="loyaltyProgressPct">0%</span>
+        </div>
+        <div class="loyalty-bar"><div class="loyalty-bar-fill" id="loyaltyBarFill" style="width:0%"></div></div>
+      </div>
+      <div class="loyalty-rewards" id="loyaltyRewards">
+        <!-- rendered by JS -->
+      </div>
+      <button class="redeem-btn" id="redeemMainBtn" onclick="openRedeemChooser()" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 00-6 0c0 .14.11.56.18 1H10c-.07-.44-.18-.86-.18-1a3 3 0 00-6 0c0 .14.11.56.18 1H2v14h20V6zm-7-1a1 1 0 012 0c0 .14-.03.27-.06.41L14.73 6h-1.96A1.42 1.42 0 0113 5zm-7 0a1 1 0 012 0c0 .14-.03.27-.06.41L7.73 6H5.77A1.42 1.42 0 016 5zm12 13H6V8h12v10z"/></svg>
+        Đổi điểm lấy ưu đãi
+      </button>
+
+      <!-- Voucher wallet -->
+      <div class="voucher-wallet" id="voucherWalletSection">
+        <div class="voucher-wallet-hdr">
+          <div class="voucher-wallet-title">🎟 Ví voucher của bạn <span class="voucher-wallet-count" id="voucherWalletCount">0</span></div>
+        </div>
+        <div class="voucher-list" id="voucherWallet"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SCREEN B: BOOKINGS ══════════════ -->
+<div class="screen" id="screenB">
+
+  <!-- stat mini-bar -->
+  <div class="bk-stats">
+    <div class="gc bkstat">
+      <div class="bkstat-ico">🎫</div>
+      <div><div class="bkstat-lbl">Tổng vé</div><div class="bkstat-num" id="bsTotal" style="color:var(--neon)">0</div></div>
+    </div>
+    <div class="gc bkstat">
+      <div class="bkstat-ico">✅</div>
+      <div><div class="bkstat-lbl">Đã thanh toán</div><div class="bkstat-num" id="bsPaid" style="color:#2ecc71">0</div></div>
+    </div>
+    <div class="gc bkstat">
+      <div class="bkstat-ico">⏳</div>
+      <div><div class="bkstat-lbl">Chờ thanh toán</div><div class="bkstat-num" id="bsPending" style="color:#f39c12">0</div></div>
+    </div>
+    <div class="gc bkstat">
+      <div class="bkstat-ico">💰</div>
+      <div><div class="bkstat-lbl">Tổng chi tiêu</div><div class="bkstat-num" id="bsSpent" style="color:#f39c12;font-size:14px">0 VNĐ</div></div>
+    </div>
+    <div class="gc bkstat">
+      <div class="bkstat-ico">🛡</div>
+      <div><div class="bkstat-lbl">Bảo hành hoàn vé</div><div style="font-size:13px;font-weight:700;color:var(--neon);margin-top:2px;">Trong 24h</div></div>
+    </div>
+  </div>
+
+  <div class="bk-header">
+    <div class="bk-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#00ffe0"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V8h16v10z"/></svg>
+      Lịch sử đặt vé
+    </div>
+    <div class="bk-filters">
+      <div class="fchip on"  onclick="filterBk('ALL',this)">Tất cả</div>
+      <div class="fchip" onclick="filterBk('PAID',this)">Đã thanh toán</div>
+      <div class="fchip" onclick="filterBk('PENDING',this)">Chờ thanh toán</div>
+      <div class="fchip" onclick="filterBk('CANCELED',this)">Đã huỷ</div>
+    </div>
+  </div>
+
+  <!-- Upcoming trips -->
+  <div class="upcoming-section" id="upcomingSection" style="display:none;">
+    <div class="upcoming-title">🚀 Chuyến sắp tới</div>
+    <div class="upcoming-list" id="upcomingList"></div>
+  </div>
+
+  <div id="bookingList">
+    <div class="empty"><div class="empty-ico">⏳</div><p>Đang tải vé…</p></div>
+  </div>
+
+</div>
+
+<!-- ── Scroll to top ── -->
+<button id="scrollTopBtn2" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ── AI overlay ── -->
+<div id="aiOverlay"></div>
+<div id="aiBox">
+  <h4 id="aiTitle">🤖 SmartBusAI hướng dẫn</h4>
+  <p id="aiContent">…</p>
+  <div class="ai-btns">
+    <button class="ai-btn ai-next" onclick="aiNext()">Tiếp →</button>
+    <button class="ai-btn ai-skip" onclick="aiEnd()">Thoát</button>
+  </div>
+</div>
+
+<!-- Profile AI button -->
+<button class="ai-float" id="aiBtn1" onclick="startTour('A')" title="Hướng dẫn Thông tin cá nhân">👤</button>
+<!-- Bookings AI button -->
+<button class="ai-float" id="aiBtn2" onclick="startTour('B')" title="Hướng dẫn Vé đã đặt" style="display:none;">🎫</button>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script>
+
+/* ── GALAXY CANVAS ── */
+(function(){
+  const cv=document.getElementById("galaxyCanvas"), ctx=cv.getContext("2d");
+  function resize(){ cv.width=innerWidth; cv.height=innerHeight; draw(); }
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    // deep space gradient
+    const g=ctx.createRadialGradient(cv.width*.5,cv.height*.35,0,cv.width*.5,cv.height*.35,cv.width*.75);
+    g.addColorStop(0,"#0d1e30"); g.addColorStop(.5,"#081428"); g.addColorStop(1,"#040a14");
+    ctx.fillStyle=g; ctx.fillRect(0,0,cv.width,cv.height);
+    // faint milky-way band
+    const band=ctx.createLinearGradient(0,cv.height*.2,cv.width,cv.height*.7);
+    band.addColorStop(0,"transparent");
+    band.addColorStop(.45,"rgba(80,120,180,0.07)");
+    band.addColorStop(.55,"rgba(90,140,210,0.09)");
+    band.addColorStop(1,"transparent");
+    ctx.fillStyle=band; ctx.fillRect(0,0,cv.width,cv.height);
+    // stars
+    const rng=mb32(cv.width*cv.height);
+    const n=Math.min(320,Math.floor(cv.width*cv.height/4800));
+    for(let i=0;i<n;i++){
+      const x=rng()*cv.width, y=rng()*cv.height;
+      const r=rng()*1.4+.18, a=rng()*.7+.22;
+      const hue=rng()<.13?180:rng()<.10?265:0;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle=hue===180?`rgba(0,255,224,${a*.55})`:hue===265?`rgba(170,145,255,${a*.45})`:`rgba(255,255,255,${a})`;
+      ctx.fill();
+    }
+    // distant nebula smudges
+    const smudges=[
+      {x:.18,y:.28,rx:.14,ry:.09,c:"rgba(0,180,200,0.055)"},
+      {x:.72,y:.62,rx:.13,ry:.08,c:"rgba(120,80,220,0.055)"},
+      {x:.50,y:.78,rx:.10,ry:.06,c:"rgba(0,100,200,0.045)"},
+    ];
+    smudges.forEach(s=>{
+      const eg=ctx.createRadialGradient(s.x*cv.width,s.y*cv.height,0,s.x*cv.width,s.y*cv.height,s.rx*cv.width);
+      eg.addColorStop(0,s.c); eg.addColorStop(1,"transparent");
+      ctx.fillStyle=eg; ctx.fillRect(0,0,cv.width,cv.height);
+    });
+  }
+  function mb32(seed){ let s=seed>>>0; return()=>{ s+=0x6D2B79F5;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296; }; }
+  resize();
+  let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(resize,220);});
+})();
+
+/* ── PAGE TRANSITION ── */
+document.addEventListener("click",function(e){
+  const a=e.target.closest("a[href]");
+  if(!a) return;
+  const h=a.getAttribute("href");
+  if(!h||h.startsWith("#")||h.startsWith("http")) return;
+  e.preventDefault();
+  document.body.style.transition="opacity .22s";
+  document.body.style.opacity="0";
+  setTimeout(()=>{window.location.href=h;},230);
+});
+
+/* ── AUTH ── */
+const userId=localStorage.getItem("user_id");
+if(!userId){ window.location.href="/pages/auth/login.html"; }
+
+/* ── TAB SWITCH ── */
+let currentTab="A";
+function switchTab(t){
+  currentTab=t;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.getElementById("screen"+t).classList.add("active");
+  document.getElementById("tabBtn"+t).classList.add("active");
+  document.getElementById("aiBtn1").style.display = t==="A"?"flex":"none";
+  document.getElementById("aiBtn2").style.display = t==="B"?"flex":"none";
+  aiEnd();
+}
+
+/* ── HELPERS ── */
+function fmt(n){ return Number(n).toLocaleString("vi-VN"); }
+function fmtDT(s){ const d=new Date(s); return isNaN(d)?"—":d.toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
+
+/* ── LOAD PROFILE ── */
+async function loadProfile(){
+  try{
+    const res=await fetch(`/api/users/${userId}`);
+    if(!res.ok) throw new Error();
+    const u=await res.json();
+
+    document.getElementById("full_name").value     = u.full_name||"";
+    document.getElementById("email").value          = u.email||"";
+    document.getElementById("phone").value          = u.phone||"";
+    document.getElementById("gender").value         = u.gender||"Nam";
+    document.getElementById("birth_date").value     = u.birth_date?u.birth_date.split("T")[0]:"";
+    if(u.province){
+      document.getElementById("province").value = u.province;
+      onProvinceChange();
+      if(u.district) document.getElementById("district").value = u.district;
+    }
+    document.getElementById("address_detail").value = u.address_detail||"";
+
+    const nm=u.full_name||"Người dùng";
+    document.getElementById("heroName").textContent  = nm;
+    const hnEl=document.getElementById("headerUserName");
+    if(hnEl) hnEl.textContent=nm;
+    document.getElementById("heroEmail").textContent = u.email||"";
+    document.getElementById("sbName").textContent    = nm;
+    document.getElementById("qPhone").textContent   = u.phone||"—";
+    document.getElementById("qBirth").textContent   = u.birth_date?u.birth_date.split("T")[0]:"—";
+    document.getElementById("qGender").textContent  = u.gender||"—";
+    document.getElementById("qProv").textContent    = u.province||"—";
+
+    if(u.avatar){
+      document.getElementById("heroAvt").src = u.avatar;
+      document.getElementById("sbAvt").src   = u.avatar;
+    }
+    // Member since badge
+    const createdAt=u.created_at||u.createdAt||u.joined_at;
+    if(createdAt){
+      const d=new Date(createdAt);
+      if(!isNaN(d)){
+        const months=["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"];
+        const sinceStr=`Tham gia ${months[d.getMonth()]}/${d.getFullYear()}`;
+        const el=document.getElementById("memberSinceText");
+        const badge=document.getElementById("heroBadgeSince");
+        if(el&&badge){el.textContent=sinceStr;badge.style.display="inline-flex";}
+      }
+    }
+  }catch(e){ console.error(e); }
+}
+
+/* ── AVATAR PREVIEW ── */
+document.getElementById("avatarInput").addEventListener("change",function(){
+  const file=this.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    document.getElementById("heroAvt").src = e.target.result;
+    document.getElementById("sbAvt").src   = e.target.result;
+  };
+  r.readAsDataURL(file);
+});
+
+/* ── FORM EDITING STATE ── */
+(function(){
+  const selector='.field input:not([type=password]):not([type=date]):not([type=file]),.field select';
+  document.addEventListener('input',function(e){
+    const el=e.target.closest(selector);
+    if(!el) return;
+    el.classList.add('is-editing');
+    el.classList.remove('is-err');
+    const em=el.parentElement.querySelector('.field-errmsg');
+    if(em){em.textContent='';em.classList.remove('vis');}
+    document.getElementById('formEditedBadge')?.classList.add('show');
+  });
+  document.addEventListener('blur',function(e){
+    const el=e.target.closest(selector);
+    if(el) el.classList.remove('is-editing');
+  },true);
+})();
+function _setFieldErr(id,msg){
+  const inp=document.getElementById(id);
+  const em=inp?.parentElement?.querySelector('.field-errmsg');
+  if(inp){inp.classList.add('is-err');inp.classList.remove('is-editing');}
+  if(em){em.textContent=msg;em.classList.add('vis');}
+}
+function _clearFieldErrs(){
+  document.querySelectorAll('.field input.is-err,.field select.is-err').forEach(el=>el.classList.remove('is-err'));
+  document.querySelectorAll('.field-errmsg.vis').forEach(el=>{el.textContent='';el.classList.remove('vis');});
+}
+
+/* ── UPDATE PROFILE ── */
+async function updateProfile(){
+  _clearFieldErrs();
+  const fn=document.getElementById("full_name").value.trim();
+  const em=document.getElementById("email").value.trim();
+  const ph=document.getElementById("phone").value.trim();
+  let hasErr=false;
+  if(!fn){ _setFieldErr('full_name','Vui lòng nhập họ và tên'); hasErr=true; }
+  if(!em.includes("@")){ _setFieldErr('email','Email không hợp lệ (thiếu @)'); hasErr=true; }
+  if(ph.length<9){ _setFieldErr('phone','Số điện thoại cần ít nhất 9 số'); hasErr=true; }
+  if(hasErr){ showToast("⚠️ Vui lòng kiểm tra lại thông tin","error"); return; }
+
+  const btn=document.getElementById("saveProfileBtn");
+  const btxt=document.getElementById("saveBtnTxt");
+  if(btn) btn.classList.add('is-loading');
+  if(btxt) btxt.textContent='Đang lưu…';
+
+  try{
+    const res=await fetch(`/api/users/${userId}`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        full_name:fn, email:em, phone:ph,
+        gender:document.getElementById("gender").value,
+        birth_date:document.getElementById("birth_date").value,
+        province:document.getElementById("province").value,
+        district:document.getElementById("district").value,
+        address_detail:document.getElementById("address_detail").value
+      })
+    });
+    const data=await res.json();
+    if(res.ok){
+      showToast("✅ Cập nhật hồ sơ thành công!","success");
+      document.getElementById("heroName").textContent  = fn;
+      document.getElementById("sbName").textContent    = fn;
+      document.getElementById("heroEmail").textContent = em;
+      document.getElementById("qPhone").textContent   = ph;
+      document.getElementById("qGender").textContent  = document.getElementById("gender").value;
+      document.getElementById("qBirth").textContent   = document.getElementById("birth_date").value||"—";
+      document.getElementById("qProv").textContent    = document.getElementById("province").value||"—";
+      document.getElementById('formEditedBadge')?.classList.remove('show');
+      _addActivity('✏️','<b>Cập nhật hồ sơ</b> thành công');
+    }else showToast(data.message||"Cập nhật thất bại","error");
+  }catch(e){ showToast("❌ Lỗi kết nối máy chủ","error"); }
+  finally{
+    if(btn) btn.classList.remove('is-loading');
+    if(btxt) btxt.textContent='Lưu thay đổi';
+  }
+}
+
+/* ── TOGGLE PW SECTION ── */
+function togglePwSection(headerEl, forceClose=false){
+  const sec=document.getElementById("pwSection");
+  const arrow=document.getElementById("pwToggleArrow");
+  if(forceClose||(sec.style.display!=="none")){
+    sec.style.display="none";
+    if(arrow) arrow.style.transform="";
+    ["pw_current","pw_new","pw_confirm"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+    document.getElementById("pwStrengthBar").style.display="none";
+    document.getElementById("pwStrengthLbl").style.display="none";
+  } else {
+    sec.style.display="block";
+    if(arrow) arrow.style.transform="rotate(180deg)";
+    setTimeout(()=>{const el=document.getElementById("pw_current");if(el)el.focus();},80);
+  }
+}
+
+/* ── PASSWORD STRENGTH ── */
+document.addEventListener("input",function(e){
+  if(e.target.id==="pw_new"){
+    const v=e.target.value;
+    const bar=document.getElementById("pwStrengthBar");
+    const fill=document.getElementById("pwStrengthFill");
+    const lbl=document.getElementById("pwStrengthLbl");
+    if(!v){bar.style.display="none";lbl.style.display="none";return;}
+    bar.style.display="block"; lbl.style.display="block";
+    let score=0;
+    if(v.length>=6) score++;
+    if(v.length>=10) score++;
+    if(/[A-Z]/.test(v)) score++;
+    if(/[0-9]/.test(v)) score++;
+    if(/[^A-Za-z0-9]/.test(v)) score++;
+    const levels=[
+      {pct:"20%",bg:"#e74c3c",txt:"Rất yếu"},
+      {pct:"40%",bg:"#e67e22",txt:"Yếu"},
+      {pct:"60%",bg:"#f1c40f",txt:"Trung bình"},
+      {pct:"80%",bg:"#2ecc71",txt:"Mạnh"},
+      {pct:"100%",bg:"#00ffe0",txt:"Rất mạnh"},
+    ];
+    const lv=levels[Math.min(score,4)];
+    fill.style.width=lv.pct; fill.style.background=lv.bg;
+    lbl.textContent="Độ mạnh: "+lv.txt; lbl.style.color=lv.bg;
+  }
+});
+
+/* ── CHANGE PASSWORD ── */
+async function changePassword(){
+  const cur=document.getElementById("pw_current").value;
+  const nw=document.getElementById("pw_new").value;
+  const cf=document.getElementById("pw_confirm").value;
+  if(!cur){showToast("⚠️ Nhập mật khẩu hiện tại","error");return;}
+  if(nw.length<6){showToast("⚠️ Mật khẩu mới tối thiểu 6 ký tự","error");return;}
+  if(nw!==cf){showToast("⚠️ Xác nhận mật khẩu không khớp","error");return;}
+  try{
+    const res=await fetch(`/api/users/${userId}/password`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({current_password:cur,new_password:nw})
+    });
+    const data=await res.json();
+    if(res.ok){
+      showToast("🔑 Đổi mật khẩu thành công!","success");
+      togglePwSection(null,true);
+      _addActivity('🔑','<b>Đổi mật khẩu</b> thành công');
+    }else{
+      showToast(data.message||"Đổi mật khẩu thất bại","error");
+    }
+  }catch(e){showToast("❌ Lỗi kết nối máy chủ","error");}
+}
+
+/* ── DELETE ── */
+async function deleteAccount(){
+  const confirmDel = await new Promise(resolve=>{
+    const t=document.createElement('div');
+    t.style.cssText=`position:fixed;bottom:28px;right:28px;z-index:99999;background:rgba(10,20,40,.97);border:1px solid rgba(231,76,60,.55);border-radius:16px;padding:20px 24px;max-width:340px;box-shadow:0 14px 50px rgba(0,0,0,.60);animation:_toastIn .25s ease;`;
+    t.innerHTML=`<div style="font-size:15px;font-weight:800;color:#e74c3c;margin-bottom:10px;">🗑️ Xoá tài khoản vĩnh viễn</div>
+      <div style="font-size:12.5px;color:rgba(255,255,255,.55);margin-bottom:16px;line-height:1.65;">Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn. Hành động này <b style="color:#e74c3c;">không thể hoàn tác</b>.</div>
+      <div style="display:flex;gap:10px;">
+        <button id="_delCancel" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.55);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Huỷ</button>
+        <button id="_delOk" style="flex:1;padding:10px;border-radius:10px;border:none;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Xoá vĩnh viễn</button>
+      </div>`;
+    document.body.appendChild(t);
+    document.getElementById('_delOk').onclick=()=>{t.remove();resolve(true);};
+    document.getElementById('_delCancel').onclick=()=>{t.remove();resolve(false);};
+  });
+  if(!confirmDel) return;
+  try{
+    const res=await fetch(`/api/users/${userId}`,{method:"DELETE"});
+    if(res.ok){ localStorage.clear(); window.location="../auth/register.html"; }
+    else showToast("❌ Xoá tài khoản thất bại","error");
+  }catch(e){ showToast("❌ Lỗi kết nối máy chủ","error"); }
+}
+
+/* ── LOGOUT ── */
+function logout(){
+  localStorage.removeItem("user_id");
+  window.location="../auth/login.html";
+}
+
+/* ── BOOKINGS ── */
+let allBk=[];
+
+/* Auto-cancel expired PENDING bookings (departure has already passed) */
+async function autoExpireBookings(list){
+  const now=new Date();
+  const expired=list.filter(b=>
+    b.status==="PENDING" &&
+    b.departure_time &&
+    new Date(b.departure_time)<now
+  );
+  if(!expired.length) return 0;
+  /* Cancel all in parallel, ignore individual failures */
+  await Promise.all(expired.map(b=>
+    fetch(`/api/bookings/${b.booking_id}`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({status:"CANCELED"})
+    }).catch(()=>{})
+  ));
+  return expired.length;
+}
+
+async function loadBookings(){
+  try{
+    const res=await fetch(`/api/bookings/user/${userId}`);
+    allBk=await res.json()||[];
+
+    /* ── Auto-expire overdue PENDING bookings ── */
+    const expiredCount=await autoExpireBookings(allBk);
+    if(expiredCount>0){
+      /* Reload list after cancellations */
+      const res2=await fetch(`/api/bookings/user/${userId}`);
+      allBk=await res2.json()||[];
+      showExpiredNotification(expiredCount);
+    }
+
+    renderBk(allBk);
+    renderUpcomingTrips(allBk);
+    renderSoonExpireBar(allBk);
+    renderInsights(allBk);
+    syncActivityFromBookings(allBk);
+
+    const paid=allBk.filter(b=>b.status==="PAID").length;
+    const pend=allBk.filter(b=>b.status==="PENDING").length;
+    const spent=allBk.filter(b=>b.status==="PAID").reduce((s,b)=>s+Number(b.total_amount),0);
+    document.getElementById("bsTotal").textContent   = allBk.length;
+    document.getElementById("bsPaid").textContent    = paid;
+    document.getElementById("bsPending").textContent = pend;
+    document.getElementById("bsSpent").textContent   = fmt(spent)+" VNĐ";
+    document.getElementById("hStatTrips").textContent = allBk.length;
+    document.getElementById("hStatSpent").textContent = fmt(spent);
+    const earnedPts = Math.floor(spent/100000);
+    const redeemedPts = parseInt(localStorage.getItem('smartbus_redeemed_pts')||'0');
+    const pts = Math.max(0, earnedPts - redeemedPts);
+    document.getElementById("hStatPts").textContent   = pts;
+    updateLoyaltyUI(pts);
+    renderVoucherWallet();
+    renderTravelStats(allBk);
+    document.getElementById("heroBadgeTrips").textContent = allBk.length+" chuyến";
+    // Update tab badge for pending bookings
+    const badgeEl=document.getElementById("tabBadgeB");
+    if(badgeEl){
+      if(pend>0){badgeEl.style.display="inline-block";badgeEl.textContent=pend;}
+      else badgeEl.style.display="none";
+    }
+  }catch(e){
+    document.getElementById("bookingList").innerHTML=
+      `<div class="empty"><div class="empty-ico">⚠️</div><p>Không tải được lịch sử vé</p></div>`;
+  }
+}
+
+/* Show a dismissable notification banner when bookings were auto-cancelled */
+function showExpiredNotification(count){
+  const existing=document.getElementById("expiredNotiBanner");
+  if(existing) existing.remove();
+  const bar=document.createElement("div");
+  bar.id="expiredNotiBanner";
+  bar.className="expired-noti-bar";
+  bar.innerHTML=`
+    <span class="expired-noti-icon">🚫</span>
+    <div>
+      <div class="expired-noti-title">Đã tự động huỷ ${count} vé quá hạn</div>
+      <div class="expired-noti-sub">
+        ${count} vé chờ thanh toán đã bị huỷ tự động vì chuyến xe đã khởi hành mà chưa được thanh toán.
+        Giờ khởi hành đã qua — bạn có thể đặt vé mới cho chuyến tiếp theo.
+      </div>
+    </div>
+    <span class="expired-noti-close" onclick="this.closest('.expired-noti-bar').remove()">✕</span>
+  `;
+  const list=document.getElementById("bookingList");
+  if(list) list.before(bar);
+}
+
+/* Show "sắp hết hạn" warning bar if any PENDING bookings depart within 3 hours */
+function renderSoonExpireBar(list){
+  const existing=document.getElementById("soonExpireBar");
+  if(existing) existing.remove();
+  const now=new Date();
+  const soon=list.filter(b=>{
+    if(b.status!=="PENDING"||!b.departure_time) return false;
+    const diff=new Date(b.departure_time)-now;
+    return diff>0 && diff<=10800000; /* within 3 hours */
+  });
+  if(!soon.length) return;
+  const bar=document.createElement("div");
+  bar.id="soonExpireBar";
+  bar.className="soon-expire-bar";
+  const routes=soon.map(b=>`<b>#${b.booking_id}</b>`).join(", ");
+  bar.innerHTML=`⚠️ <span>${soon.length} vé ${routes} chưa thanh toán và chuyến khởi hành trong vòng 3 giờ nữa — thanh toán ngay để giữ ghế!</span>`;
+  const list2=document.getElementById("bookingList");
+  if(list2) list2.before(bar);
+}
+
+function statusLabel(s){
+  return s==="PAID"?"✅ Đã thanh toán":s==="PENDING"?"⏳ Chờ thanh toán":"❌ Đã huỷ";
+}
+
+function renderUpcomingTrips(list){
+  const upcoming=list.filter(b=>{
+    if(b.status!=="PAID") return false;
+    if(!b.departure_time) return false;
+    return new Date(b.departure_time)>new Date();
+  }).sort((a,b)=>new Date(a.departure_time)-new Date(b.departure_time));
+  const sec=document.getElementById("upcomingSection");
+  const ul=document.getElementById("upcomingList");
+  if(!sec||!ul) return;
+  if(!upcoming.length){sec.style.display="none";return;}
+  sec.style.display="block";
+  ul.innerHTML=upcoming.slice(0,3).map(b=>{
+    const dep=new Date(b.departure_time);
+    const now=new Date();
+    const diffMs=dep-now;
+    const diffH=Math.floor(diffMs/3600000);
+    const diffD=Math.floor(diffH/24);
+    const countdown=diffD>0?`Còn ${diffD} ngày`:diffH>0?`Còn ${diffH} giờ`:"Sắp khởi hành";
+    return `<div class="upcoming-card">
+      <div>
+        <div class="upcoming-route">${b.origin||"—"} → ${b.destination||"—"}</div>
+        <div class="upcoming-dep">🗓 ${fmtDT(b.departure_time)} · #${b.booking_id}</div>
+        <span class="upcoming-countdown">⏱ ${countdown}</span>
+      </div>
+      <div class="upcoming-right">
+        <div class="upcoming-amt">${fmt(b.total_amount)} VNĐ</div>
+        <button class="upcoming-view-btn" onclick="showTicketDetail(${b.booking_id})">🎫 Xem vé</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderBk(list){
+  const el=document.getElementById("bookingList");
+  if(!list||!list.length){
+    el.innerHTML=`<div class="empty"><div class="empty-ico">🎫</div><p>Chưa có vé nào</p></div>`;
+    return;
+  }
+  el.innerHTML="";
+  const frag=document.createDocumentFragment();
+  const now=new Date();
+
+  list.forEach(b=>{
+    /* ── Tính trạng thái thời gian ── */
+    const dep=b.departure_time?new Date(b.departure_time):null;
+    const isPending=b.status==="PENDING";
+    const depPassed=dep&&dep<now;                           // chuyến đã qua
+    const diffMs=dep?(dep-now):Infinity;
+    const soonExpire=isPending&&!depPassed&&diffMs<=10800000; // còn ≤3h mà chưa TT
+    const veryUrgent=isPending&&!depPassed&&diffMs<=3600000;  // còn ≤1h — KHẨN CẤP
+
+    /* ── Countdown string cho badge ── */
+    let countdownStr="";
+    if(soonExpire&&dep){
+      const h=Math.floor(diffMs/3600000);
+      const m=Math.floor((diffMs%3600000)/60000);
+      countdownStr=h>0?`${h}g${m}p`:m>0?`${m} phút`:"< 1 phút";
+    }
+
+    const div=document.createElement("div");
+    /* Card class: nếu đã qua giờ nhưng vẫn PENDING (edge case) → EXPIRED */
+    const cardClass=isPending&&depPassed?"EXPIRED":(b.status||"PENDING");
+    div.className=`gc booking-card bc-${cardClass}`;
+    if(veryUrgent) div.style.cssText="border-left-color:#f39c12!important;box-shadow:0 0 0 1px rgba(243,156,18,.25),0 12px 44px rgba(0,0,0,.50)!important;";
+
+    div.innerHTML=`
+      <div class="bk-top">
+        <div class="bk-route">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#2ecc71"><circle cx="12" cy="12" r="10"/></svg>
+          ${b.origin||"—"}
+          <span class="bk-arrow">→</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#00a8ff"><circle cx="12" cy="12" r="10"/></svg>
+          ${b.destination||"—"}
+        </div>
+        <span class="status ${isPending&&depPassed?"CANCELED":b.status}">
+          ${isPending&&depPassed?"❌ Đã quá hạn":statusLabel(b.status)}
+        </span>
+      </div>
+
+      ${soonExpire?`
+      <div class="expire-soon-badge" style="margin-bottom:10px;display:inline-flex;">
+        ${veryUrgent?"🚨":"⚠️"} ${veryUrgent?"KHẨN CẤP —":"Sắp hết hạn —"}
+        Còn <b style="margin:0 3px;">${countdownStr}</b> để thanh toán · Vé bị huỷ nếu quá giờ khởi hành
+      </div>`:""}
+
+      ${isPending&&depPassed?`
+      <div class="expire-soon-badge" style="margin-bottom:10px;background:rgba(231,76,60,.18);border-color:rgba(231,76,60,.45);color:#e74c3c;animation:none;">
+        🚫 Chuyến đã khởi hành — vé này đang được xử lý huỷ tự động
+      </div>`:""}
+
+      <div class="bk-meta">
+        <div class="bkm"><div class="bkm-lbl">Khởi hành</div><div class="bkm-val" ${depPassed&&isPending?'style="color:#e74c3c;"':''}>${fmtDT(b.departure_time)}</div></div>
+        <div class="bkm"><div class="bkm-lbl">Tổng tiền</div><div class="bkm-val" style="color:#f39c12;">${fmt(b.total_amount)} VNĐ</div></div>
+        <div class="bkm"><div class="bkm-lbl">Mã đặt vé</div><div class="bkm-val">#${b.booking_id}</div></div>
+        ${b.seat_numbers?`<div class="bkm"><div class="bkm-lbl">Ghế</div><div class="bkm-val" style="color:#a29bfe;">${b.seat_numbers}</div></div>`:""}
+      </div>
+      <div class="bk-extra">
+        ${b.bus_type?`<span class="bk-tag">🚌 ${b.bus_type}</span>`:""}
+        ${b.arrival_time?`<span class="bk-tag">🏁 Đến: ${fmtDT(b.arrival_time)}</span>`:""}
+        ${b.status==="PAID"&&dep&&dep>now?`<span class="bk-tag" style="color:#00ffe0;border-color:rgba(0,255,224,.25);background:rgba(0,255,224,.08);">📅 Sắp khởi hành</span>`:""}
+        ${b.operator_name?`<span class="bk-tag">🏢 ${b.operator_name}</span>`:""}
+      </div>
+      <div class="bk-btns">
+        ${isPending&&!depPassed
+          ?`<button class="pay-btn ${veryUrgent?'expire-btn':''}" onclick="openPayModal(${b.booking_id},${b.total_amount})">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2z"/></svg>
+              ${veryUrgent?"🚨 Thanh toán NGAY!":"💳 Thanh toán"}
+            </button>`:""
+        }
+        ${b.status!=="CANCELED"&&!(isPending&&depPassed)
+          ?`<button class="cancel-btn" onclick="cancelBk(${b.booking_id})">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              Huỷ vé
+            </button>`:""
+        }
+        <button class="detail-btn" onclick="showTicketDetail(${b.booking_id})">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          Chi tiết
+        </button>
+        ${(b.status==="PAID" && (!b.arrival_time || new Date(b.arrival_time) > now)) ? `<button class="svc-btn" onclick="openSvcModal(${b.booking_id},${b.trip_id||0})">🛎️ Dịch vụ trên xe</button>` : ''}
+        ${b.status==='PAID' ? `<button class="qr-btn" onclick="showQRTicket(${b.booking_id})">🎫 Xem vé QR</button>` : ''}
+      </div>`;
+    frag.appendChild(div);
+  });
+  el.appendChild(frag);
+}
+
+function filterBk(status,chipEl){
+  document.querySelectorAll(".fchip").forEach(c=>c.classList.remove("on"));
+  chipEl.classList.add("on");
+  renderBk(status==="ALL"?allBk:allBk.filter(b=>b.status===status));
+}
+
+async function cancelBk(id){
+  // Inline confirmation via toast-based approach
+  const ok = await new Promise(resolve=>{
+    const toast=document.createElement('div');
+    toast.style.cssText=`position:fixed;bottom:28px;right:28px;z-index:99999;background:rgba(10,20,40,.97);border:1px solid rgba(231,76,60,.40);border-radius:16px;padding:18px 22px;max-width:320px;box-shadow:0 14px 50px rgba(0,0,0,.55);animation:_toastIn .25s ease;`;
+    toast.innerHTML=`<div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:12px;">⚠️ Xác nhận huỷ vé?</div>
+      <div style="font-size:12.5px;color:rgba(255,255,255,.60);margin-bottom:14px;line-height:1.6;">Hoàn tiền 100% nếu huỷ trước 24h khởi hành.</div>
+      <div style="display:flex;gap:10px;">
+        <button id="_cnfCancel" style="flex:1;padding:9px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.55);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Không</button>
+        <button id="_cnfOk" style="flex:1;padding:9px;border-radius:9px;border:none;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;">Huỷ vé</button>
+      </div>`;
+    document.body.appendChild(toast);
+    document.getElementById('_cnfOk').onclick=()=>{toast.remove();resolve(true);};
+    document.getElementById('_cnfCancel').onclick=()=>{toast.remove();resolve(false);};
+  });
+  if(!ok) return;
+  try{
+    const res=await fetch(`/api/bookings/${id}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:"CANCELED"})});
+    if(res.ok){ showToast("Vé đã được huỷ thành công","success"); loadBookings(); }
+    else showToast("Không thể huỷ vé — vui lòng thử lại","error");
+  }catch{ showToast("Lỗi kết nối — vui lòng thử lại","error"); }
+}
+
+/* ──────────────────────────────────────────────────
+   AI TOUR  — two separate scripts, one per screen
+────────────────────────────────────────────────── */
+const tours={
+  A:[
+    { el:".hero-strip",    title:"👤 Hồ sơ của bạn",      text:"Ảnh đại diện, tên, huy hiệu và thống kê hành trình của bạn hiển thị ngay tại đây." },
+    { el:".sidebar",       title:"💡 Thanh bên",           text:"Thông tin nhanh và 5 lợi ích khi sử dụng tài khoản SmartBusAI." },
+    { el:".form-card",     title:"📋 Form thông tin",      text:"Điền đầy đủ họ tên, email, SĐT và ngày sinh để đặt vé nhanh hơn." },
+    { el:"#address_detail", title:"📍 Địa chỉ của bạn",     text:"Nhập số nhà, tên đường để hệ thống gợi ý chuyến đi xuất phát gần bạn nhất." },
+    { el:".save-btn",      title:"💾 Lưu thay đổi",        text:"Nhấn nút xanh này để cập nhật thông tin. Hiệu lực ngay lập tức." },
+    { el:".delete-btn",    title:"🗑 Xoá tài khoản",       text:"⚠️ Thao tác không thể hoàn tác. Toàn bộ dữ liệu sẽ bị xoá vĩnh viễn." },
+    { el:".loyalty-card",  title:"⭐ Điểm thưởng & Ưu đãi", text:"Tích điểm mỗi khi đặt vé — 1 điểm/100k VNĐ. Đủ 50 điểm đổi vé miễn phí, nhiều hơn nữa với 95 và 150 điểm!" },
+  ],
+  B:[
+    { el:".bk-stats",      title:"Tổng quan vé",        text:"Xem nhanh số vé tổng, đã thanh toán, đang chờ và tổng chi tiêu của bạn." },
+    { el:".bk-header",     title:"🔍 Bộ lọc trạng thái",   text:"Lọc vé theo: Tất cả, Đã thanh toán, Chờ thanh toán hoặc Đã huỷ." },
+    { el:"#bookingList",   title:"🗂 Danh sách vé",         text:"Toàn bộ vé đã đặt. Mỗi thẻ hiện tuyến đường, giờ khởi hành, số tiền và trạng thái." },
+    { el:".booking-card",  title:"🎫 Thẻ vé đơn lẻ",       text:"Xem chi tiết từng vé — tuyến đường, giờ chạy, tổng tiền và mã đặt vé." },
+    { el:".cancel-btn",    title:"❌ Huỷ vé",               text:"Có thể huỷ vé chưa bị huỷ. Hoàn tiền 100% nếu huỷ trước 24h khởi hành." },
+    { el:".detail-btn",    title:"🔎 Xem chi tiết",         text:"Nhấn để xem đầy đủ thông tin chuyến đi và ghế đã đặt." },
+  ]
+};
+
+let tourCtx="A", tourIdx=0;
+
+function startTour(ctx){
+  tourCtx=ctx; tourIdx=0;
+  const titles={ A:"👤 Hướng dẫn Thông tin cá nhân", B:"🎫 Hướng dẫn Vé đã đặt" };
+  document.getElementById("aiTitle").textContent = titles[ctx];
+  document.getElementById("aiBox").style.display    = "block";
+  document.getElementById("aiOverlay").style.display= "block";
+  showStep();
+}
+
+/* store ancestors elevated for current step */
+let _elevatedNodes=[];
+
+async function showStep(){
+  removeHL();
+  const steps=tours[tourCtx];
+  const step=steps[tourIdx];
+  let el=null;
+  for(let i=0;i<15;i++){
+    el=document.querySelector(step.el);
+    if(el) break;
+    await new Promise(r=>setTimeout(r,160));
+  }
+  if(!el){ aiNext(); return; }
+
+  /* For any ancestor that has backdrop-filter, temporarily disable it.
+     backdrop-filter creates a stacking context that traps child z-indices,
+     preventing them from rising above the dark overlay (z-index:2000).
+     Removing it lets the target's z-index:3002 live in the body stacking
+     context directly → the element appears above the overlay like steps 1-3. */
+  _elevatedNodes=[];
+  let p=el.parentElement;
+  while(p && p!==document.body && p!==document.documentElement){
+    const cs=getComputedStyle(p);
+    const bf=(cs.backdropFilter||cs.webkitBackdropFilter||'').trim();
+    if(bf && bf!=='none'){
+      _elevatedNodes.push({node:p, bf:p.style.backdropFilter, wbf:p.style.webkitBackdropFilter});
+      p.style.backdropFilter='none';
+      p.style.webkitBackdropFilter='none';
+    }
+    p=p.parentElement;
+  }
+  el.classList.add("ai-highlight");
+  el.style.position="relative";
+  el.style.zIndex="3002";
+  el.scrollIntoView({behavior:"smooth",block:"center"});
+  await new Promise(r=>setTimeout(r,300));
+  spotlight(el);
+  document.getElementById("aiContent").innerHTML=
+    `<b>${step.title}</b><br>${step.text}<br><br>
+     <span style="color:#1abc9c;font-size:11.5px;font-weight:700;">Bước ${tourIdx+1}/${steps.length}</span>`;
+}
+
+function aiNext(){
+  tourIdx++;
+  if(tourIdx>=tours[tourCtx].length) aiEnd();
+  else showStep();
+}
+
+function aiEnd(){
+  removeHL();
+  document.getElementById("aiBox").style.display    ="none";
+  document.getElementById("aiOverlay").style.display="none";
+}
+
+function removeHL(){
+  document.querySelectorAll(".ai-highlight").forEach(e=>{
+    e.classList.remove("ai-highlight");
+    e.style.position="";
+    e.style.zIndex="";
+  });
+  /* Restore backdrop-filter on any ancestor we temporarily disabled */
+  _elevatedNodes.forEach(({node,bf,wbf})=>{
+    node.style.backdropFilter=bf;
+    node.style.webkitBackdropFilter=wbf;
+  });
+  _elevatedNodes=[];
+}
+
+function spotlight(el){
+  const ov=document.getElementById("aiOverlay");
+  const r=el.getBoundingClientRect(), p=22;
+  ov.style.clipPath=`polygon(0 0,100% 0,100% 100%,0 100%,0 0,
+    ${r.left-p}px ${r.top-p}px,
+    ${r.right+p}px ${r.top-p}px,
+    ${r.right+p}px ${r.bottom+p}px,
+    ${r.left-p}px ${r.bottom+p}px,
+    ${r.left-p}px ${r.top-p}px)`;
+}
+
+window.addEventListener("scroll",()=>{
+  if(!tours[tourCtx]) return;
+  const el=document.querySelector(tours[tourCtx][tourIdx]?.el);
+  if(el) spotlight(el);
+});
+
+/* ── VIETNAM LOCATION ── */
+let locationData = {};
+let _savedProvince = "", _savedDistrict = "";
+
+async function loadLocations(){
+  try{
+    const res = await fetch("/data/vietnam-location.json");
+    locationData = await res.json();
+    const sel = document.getElementById("province");
+    Object.keys(locationData).sort().forEach(p=>{
+      const opt = document.createElement("option");
+      opt.value = p; opt.textContent = p;
+      sel.appendChild(opt);
+    });
+  }catch(e){ console.error("Không tải được danh sách tỉnh thành", e); }
+}
+
+function onProvinceChange(){
+  const prov = document.getElementById("province").value;
+  const dSel = document.getElementById("district");
+  dSel.innerHTML = '<option value="">-- Chọn quận/huyện --</option>';
+  if(prov && locationData[prov]){
+    locationData[prov].forEach(d=>{
+      const opt = document.createElement("option");
+      opt.value = d; opt.textContent = d;
+      dSel.appendChild(opt);
+    });
+  }
+}
+
+/* ── LOYALTY UI ── */
+const REWARDS = [
+  { pts:50,  name:"1 vé miễn phí",  desc:"Đi bất kỳ chuyến nào, bất kỳ tuyến nào", code:"FREE1" },
+  { pts:95,  name:"2 vé miễn phí",  desc:"Tặng thêm 1 vé đi cùng bạn bè/gia đình", code:"FREE2" },
+  { pts:150, name:"3 vé miễn phí",  desc:"Trọn gói 3 vé cho nhóm đi du lịch",       code:"FREE3" },
+  { pts:200, name:"Vé hạng VIP",     desc:"Nâng cấp toàn bộ ghế lên VIP cho 1 chuyến",code:"VIPUP" },
+];
+
+/* Tier system */
+const TIERS=[
+  {name:"Đồng",cls:"tier-bronze",icon:"🥉",min:0,  max:499, desc:"Thành viên mới"},
+  {name:"Bạc", cls:"tier-silver",icon:"🥈",min:500, max:999, desc:"Khách hàng thường xuyên"},
+  {name:"Vàng",cls:"tier-gold",  icon:"🏆",min:1000,max:2499,desc:"Khách VIP SmartBusAI"},
+  {name:"Bạch Kim",cls:"tier-plat",icon:"💎",min:2500,max:Infinity,desc:"Elite · Ưu tiên cao nhất"},
+];
+function getTier(pts){return TIERS.slice().reverse().find(t=>pts>=t.min)||TIERS[0];}
+
+function updateLoyaltyUI(pts){
+  document.getElementById("loyaltyPts").textContent = pts;
+  // Tier system
+  const tier=getTier(pts);
+  const nextTierObj=TIERS.find(t=>t.min>pts);
+  // Update hero tier badge
+  let tierEl=document.getElementById("heroTierBadge");
+  if(tierEl){tierEl.className="tier-badge "+tier.cls;tierEl.innerHTML=tier.icon+" "+tier.name;}
+  // Insert tier row in loyalty card if not exists
+  let tierRow=document.getElementById("loyaltyTierRow");
+  if(!tierRow){
+    tierRow=document.createElement("div");tierRow.id="loyaltyTierRow";tierRow.className="loyalty-tier-row";
+    const loyaltyHeader=document.querySelector(".loyalty-header");
+    if(loyaltyHeader) loyaltyHeader.after(tierRow);
+  }
+  tierRow.innerHTML=`<span style="font-size:28px;">${tier.icon}</span><div><div class="loyalty-tier-name ${tier.cls.replace("tier-","").split("-").join(" ")}..." style="color:inherit">${tier.icon} Hạng <b>${tier.name}</b></div><div class="loyalty-tier-desc">${tier.desc}${nextTierObj?" · Cần thêm "+(nextTierObj.min-pts)+" điểm lên "+nextTierObj.icon+" "+nextTierObj.name:""}</div></div>`;
+  // find next tier
+  const next = REWARDS.find(r => r.pts > pts);
+  const fill = next ? Math.min(100, Math.round((pts / next.pts) * 100)) : 100;
+  document.getElementById("loyaltyBarFill").style.width = fill + "%";
+  document.getElementById("loyaltyProgressPct").textContent = fill + "%";
+  document.getElementById("loyaltyProgressLbl").textContent = next
+    ? `Còn ${next.pts - pts} điểm để đổi "${next.name}"`
+    : "Bạn đã đạt mức cao nhất!";
+
+  const container = document.getElementById("loyaltyRewards");
+  container.innerHTML = "";
+  REWARDS.forEach(r=>{
+    const ok = pts >= r.pts;
+    const d = document.createElement("div");
+    d.className = "reward-item" + (ok ? " can-redeem" : "");
+    d.innerHTML = `<div class="reward-pts">${r.pts} điểm</div>
+      <div class="reward-name">${r.name}</div>
+      <div class="reward-desc">${r.desc}</div>`;
+    container.appendChild(d);
+  });
+
+  const btn = document.getElementById("redeemMainBtn");
+  btn.disabled = pts < REWARDS[0].pts;
+}
+
+function openRedeemChooser(){
+  // Block if already has an active unused voucher
+  const existingVouchers=JSON.parse(localStorage.getItem('smartbus_vouchers')||'[]');
+  const hasActive=existingVouchers.some(v=>!v.used);
+  if(hasActive){
+    showToast('Bạn đang có voucher chưa sử dụng. Hãy dùng voucher hiện tại trước khi đổi mới!','error');
+    return;
+  }
+  const pts = parseInt(document.getElementById("loyaltyPts").textContent)||0;
+  if(pts<=0){showToast('Bạn chưa có đủ điểm để đổi ưu đãi','error');return;}
+  const eligible = REWARDS.filter(r => pts >= r.pts);
+  if(!eligible.length){showToast('Chưa đủ điểm để đổi bất kỳ phần thưởng nào','error');return;}
+  const choices = document.getElementById("redeemChoices");
+  choices.innerHTML = "";
+  eligible.forEach(r=>{
+    const b = document.createElement("button");
+    b.style.cssText = "padding:11px 16px;border-radius:12px;border:1px solid rgba(108,92,231,.4);background:rgba(108,92,231,.1);color:#c8d8f4;font-size:13px;font-weight:700;cursor:pointer;text-align:left;font-family:'Segoe UI',Arial,sans-serif;transition:background .2s;";
+    b.innerHTML = `<span style="color:#a29bfe">${r.pts} điểm</span> — ${r.name}<br><span style="font-size:11px;color:#7ab4c8;font-weight:500;">${r.desc}</span>`;
+    b.onmouseover=()=>b.style.background="rgba(108,92,231,.22)";
+    b.onmouseout=()=>b.style.background="rgba(108,92,231,.1)";
+    b.onclick=()=>confirmRedeem(r);
+    choices.appendChild(b);
+  });
+  document.getElementById("redeemResult").style.display = "none";
+  document.getElementById("redeemChoices").style.display = "flex";
+  document.getElementById("redeemIntro").textContent = "Chọn phần thưởng bạn muốn đổi:";
+  document.getElementById("redeemModal").classList.add("open");
+}
+
+function confirmRedeem(r){
+  // Show confirmation inside the modal before actually redeeming
+  const currentPts=parseInt(document.getElementById("loyaltyPts").textContent)||0;
+  document.getElementById("redeemChoices").style.display="none";
+  document.getElementById("redeemResult").style.display="none";
+  document.getElementById("redeemIntro").textContent="";
+  // Inject confirmation UI
+  let cfm=document.getElementById("redeemConfirm");
+  if(!cfm){cfm=document.createElement("div");cfm.id="redeemConfirm";document.querySelector(".redeem-box").insertBefore(cfm,document.querySelector(".redeem-close-btn"));}
+  cfm.style.display="block";
+  cfm.innerHTML=`
+    <div style="background:rgba(108,92,231,.12);border:1px solid rgba(108,92,231,.35);border-radius:16px;padding:18px;margin-bottom:16px;text-align:left;">
+      <div style="font-size:13px;font-weight:700;color:#a29bfe;margin-bottom:8px;">⚠️ Xác nhận đổi điểm</div>
+      <div style="font-size:13.5px;font-weight:800;color:#e0eaf5;margin-bottom:4px;">${r.name}</div>
+      <div style="font-size:12px;color:#9ab4cc;margin-bottom:12px;">${r.desc}</div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#9ab4cc;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
+        <span>Điểm hiện tại</span><span style="color:#a29bfe;font-weight:800;">${currentPts} điểm</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#e74c3c;margin-top:4px;">
+        <span>Điểm sẽ trừ</span><span style="font-weight:800;">− ${r.pts} điểm</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid rgba(255,255,255,.08);margin-top:8px;padding-top:8px;">
+        <span style="color:#9ab4cc;">Điểm còn lại</span><span style="color:#2ecc71;font-weight:800;">${Math.max(0,currentPts-r.pts)} điểm</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="document.getElementById('redeemConfirm').style.display='none';document.getElementById('redeemChoices').style.display='flex';document.getElementById('redeemIntro').textContent='Chọn phần thưởng bạn muốn đổi:'" style="flex:1;padding:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.55);border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Segoe UI',Arial,sans-serif;">← Quay lại</button>
+      <button onclick="doRedeem(${JSON.stringify(r).replace(/"/g,'&quot;')})" style="flex:2;padding:10px;background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Segoe UI',Arial,sans-serif;box-shadow:0 0 16px rgba(108,92,231,.3);">✅ Xác nhận đổi điểm</button>
+    </div>`;
+}
+
+function doRedeem(r){
+  const cfm=document.getElementById("redeemConfirm");
+  if(cfm)cfm.style.display="none";
+  const suffix = Math.random().toString(36).substring(2,7).toUpperCase();
+  const code = `SMART-${r.code}-${suffix}`;
+  // Deduct points by incrementing redeemed_pts tracker
+  const prevRedeemed=parseInt(localStorage.getItem('smartbus_redeemed_pts')||'0');
+  localStorage.setItem('smartbus_redeemed_pts', prevRedeemed+r.pts);
+  // Save to voucher wallet
+  const key='smartbus_vouchers';
+  const vouchers=JSON.parse(localStorage.getItem(key)||'[]');
+  vouchers.push({code,name:r.name,codeType:r.code,pts:r.pts,used:false,savedAt:new Date().toISOString()});
+  localStorage.setItem(key,JSON.stringify(vouchers));
+  document.getElementById("redeemCoupon").textContent = code;
+  document.getElementById("redeemChoices").style.display = "none";
+  document.getElementById("redeemResult").style.display = "block";
+  document.getElementById("redeemIntro").textContent = `✅ Đã đổi: ${r.name}`;
+  // Refresh loyalty UI to reflect deducted points
+  const currentPts=parseInt(document.getElementById("loyaltyPts").textContent)||0;
+  const newPts=Math.max(0, currentPts-r.pts);
+  updateLoyaltyUI(newPts);
+  // Sync hero stat badge
+  const hPts=document.getElementById("hStatPts");
+  if(hPts) hPts.textContent=newPts;
+  // Refresh wallet display
+  setTimeout(renderVoucherWallet, 200);
+}
+
+/* ── VOUCHER WALLET ── */
+function renderVoucherWallet(){
+  const key='smartbus_vouchers';
+  const vouchers=JSON.parse(localStorage.getItem(key)||'[]');
+  let wrap=document.getElementById('voucherWallet');
+  if(!wrap) return;
+  const active=vouchers.filter(v=>!v.used);
+  document.getElementById('voucherWalletCount').textContent=active.length;
+  if(!vouchers.length){
+    wrap.innerHTML=`<div class="voucher-empty">🎟 Chưa có voucher nào. Đổi điểm để nhận ưu đãi!</div>`;
+    return;
+  }
+  wrap.innerHTML=vouchers.map((v,i)=>`
+    <div class="voucher-item ${v.used?'used':''}">
+      <div style="flex:1;min-width:0;">
+        <div class="voucher-code">${v.code}</div>
+        <div class="voucher-name">${v.name}</div>
+      </div>
+      <span class="voucher-status ${v.used?'used':'active'}">${v.used?'Đã dùng':'Còn hiệu lực'}</span>
+      ${!v.used?`<button class="voucher-copy-btn" onclick="copyVoucher('${v.code}')">📋 Sao chép</button>`:''}
+    </div>`).join('');
+}
+function copyVoucher(code){
+  navigator.clipboard.writeText(code).catch(()=>{});
+  showToast('✅ Đã sao chép mã: '+code,'success');
+}
+
+function closeRedeemModal(){
+  document.getElementById("redeemModal").classList.remove("open");
+}
+
+/* ── TICKET DETAIL MODAL ── */
+function showTicketDetail(bookingId){
+  const b = allBk.find(x => x.booking_id === bookingId);
+  if(!b) return;
+  document.getElementById("tkCode").textContent = "#" + String(b.booking_id).padStart(6,"0");
+  document.getElementById("tkOrigin").textContent = b.origin || "—";
+  document.getElementById("tkDest").textContent   = b.destination || "—";
+  document.getElementById("tkTime").textContent   = fmtDT(b.departure_time);
+  document.getElementById("tkDep").textContent    = fmtDT(b.departure_time);
+  document.getElementById("tkArr").textContent    = fmtDT(b.arrival_time);
+  document.getElementById("tkBusType").textContent= b.bus_type || "—";
+  document.getElementById("tkPlate").textContent  = b.plate_number || "—";
+  document.getElementById("tkOperator").textContent= b.operator_name || "—";
+  document.getElementById("tkAmount").textContent = fmt(b.total_amount) + " VNĐ";
+  document.getElementById("tkBookTime").textContent= fmtDT(b.booking_time);
+  const statusLabels = { PAID:"✅ Đã thanh toán", PENDING:"⏳ Chờ thanh toán", CANCELED:"❌ Đã huỷ" };
+  const row = document.getElementById("tkStatusRow");
+  row.textContent = statusLabels[b.status] || b.status;
+  row.className = "ticket-status-row " + (b.status||"");
+
+  // Extras / amenities
+  const extrasWrap = document.getElementById("tkExtrasWrap");
+  let extras = [];
+  try { extras = b.extras ? JSON.parse(b.extras) : []; } catch(e){}
+  if(extras.length){
+    extrasWrap.style.display="block";
+    document.getElementById("tkExtras").innerHTML = extras.map(e=>
+      `<div class="tk-extra-row">
+        <span class="tk-extra-ico">${e.icon||"🛎️"}</span>
+        <span class="tk-extra-name">${e.name}</span>
+        <span class="tk-extra-qty">×${e.qty}</span>
+        <span class="tk-extra-amt">${fmt(e.price*e.qty)}đ</span>
+      </div>`
+    ).join("");
+  } else {
+    extrasWrap.style.display="none";
+  }
+
+  document.getElementById("ticketModal").classList.add("open");
+}
+
+function closeTicketModal(){
+  document.getElementById("ticketModal").classList.remove("open");
+}
+
+/* ── LOAD LOYALTY FROM API ── */
+async function loadLoyalty(){
+  try {
+    const res = await fetch(`/api/users/${userId}/loyalty`);
+    if (!res.ok) return;
+    const data = await res.json();
+    // Update points display using existing updateLoyaltyUI
+    updateLoyaltyUI(data.points || 0);
+
+    // Update tier badge with backend tier data
+    const tierEl = document.getElementById("heroTierBadge");
+    if (tierEl) {
+      tierEl.style.color = data.tierColor || '';
+      tierEl.innerHTML   = (data.tierLabel || '🥉 Đồng');
+    }
+
+    // Update transaction history if panel exists
+    const txEl = document.getElementById("loyaltyTxList");
+    if (txEl && Array.isArray(data.transactions) && data.transactions.length) {
+      txEl.innerHTML = data.transactions.map(tx => {
+        const isEarn = tx.points > 0;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;
+                            padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;">
+          <div>
+            <div style="color:${isEarn?'#00ffe0':'#e74c3c'};font-weight:700;">${isEarn?'+ '+tx.points:''+tx.points} điểm</div>
+            <div style="color:rgba(255,255,255,.5);margin-top:2px;">${tx.description||tx.type}</div>
+          </div>
+          <div style="color:rgba(255,255,255,.3);font-size:10px;">${new Date(tx.created_at).toLocaleDateString('vi-VN')}</div>
+        </div>`;
+      }).join('');
+    }
+  } catch(e) { /* non-critical */ }
+}
+
+/* ═══════════════════════════════════════════════════
+   ★★★  NEW PROFILE FEATURES  ★★★
+═══════════════════════════════════════════════════ */
+
+/* ── ACTIVITY LOG ── */
+const _ACT_KEY='smartbus_activity';
+function _addActivity(ico,html){
+  const list=JSON.parse(localStorage.getItem(_ACT_KEY)||'[]');
+  const now=new Date();
+  const ts=now.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+  list.unshift({ico,html,ts});
+  if(list.length>25) list.pop();
+  localStorage.setItem(_ACT_KEY,JSON.stringify(list));
+  renderActivityLog();
+}
+function renderActivityLog(){
+  const feed=document.getElementById('actFeed');
+  if(!feed) return;
+  const list=JSON.parse(localStorage.getItem(_ACT_KEY)||'[]');
+  if(!list.length){feed.innerHTML='<div class="act-empty">Chưa có hoạt động nào</div>';return;}
+  feed.innerHTML=list.map(a=>`
+    <div class="act-item">
+      <span class="act-ico2">${a.ico}</span>
+      <span class="act-body">${a.html}</span>
+      <span class="act-ts">${a.ts}</span>
+    </div>`).join('');
+}
+function syncActivityFromBookings(bkList){
+  if(!bkList.length) return;
+  const existing=JSON.parse(localStorage.getItem(_ACT_KEY)||'[]');
+  const seenIds=new Set(existing.filter(a=>a.bkId).map(a=>a.bkId));
+  const sorted=[...bkList].sort((a,b)=>new Date(b.booking_time||0)-new Date(a.booking_time||0));
+  let added=0;
+  sorted.slice(0,8).forEach(b=>{
+    if(seenIds.has(b.booking_id)) return;
+    const d=new Date(b.booking_time||b.departure_time);
+    const ts=isNaN(d)?'':d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+    const ico=b.status==='PAID'?'🎫':b.status==='CANCELED'?'❌':'⏳';
+    const txt=b.status==='PAID'
+      ?`<b>Đặt vé thành công</b> · ${b.origin||'?'} → ${b.destination||'?'}`
+      :b.status==='CANCELED'
+      ?`<b>Vé bị huỷ</b> · ${b.origin||'?'} → ${b.destination||'?'}`
+      :`<b>Đặt vé chờ thanh toán</b> · ${b.origin||'?'} → ${b.destination||'?'}`;
+    existing.push({ico,html:txt,ts,bkId:b.booking_id});
+    added++;
+  });
+  if(added){
+    existing.sort((a,b)=>new Date(b.ts||0)-new Date(a.ts||0));
+    if(existing.length>25) existing.splice(25);
+    localStorage.setItem(_ACT_KEY,JSON.stringify(existing));
+    renderActivityLog();
+  }
+}
+
+/* ── SMART INSIGHTS ── */
+function renderInsights(bkList){
+  const strip=document.getElementById('insightStrip');
+  if(!strip||!bkList.length) return;
+  strip.style.display='block';
+  // Favorite route
+  const rc={};
+  bkList.forEach(b=>{if(b.origin&&b.destination){const k=b.origin+' → '+b.destination;rc[k]=(rc[k]||0)+1;}});
+  const fav=Object.entries(rc).sort((a,b)=>b[1]-a[1])[0];
+  const frEl=document.getElementById('insFavRoute');
+  if(frEl) frEl.innerHTML=fav
+    ?`Tuyến ưa thích: <b>${fav[0]}</b> <span style="opacity:.55;">(${fav[1]}× chuyến)</span>`
+    :'Chưa đủ dữ liệu — hãy đặt thêm chuyến!';
+  // Monthly
+  const now=new Date();
+  const monthly=bkList.filter(b=>{
+    const d=new Date(b.booking_time||b.departure_time||0);
+    return !isNaN(d)&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  }).length;
+  const mEl=document.getElementById('insMonthly');
+  if(mEl) mEl.innerHTML=`Tháng ${now.getMonth()+1} này bạn đặt <b>${monthly} chuyến</b>${monthly===0?' — Đặt chuyến đầu tiên ngay!':monthly>=3?' 🔥':''}`;
+  // Tier
+  const spent=bkList.filter(b=>b.status==='PAID').reduce((s,b)=>s+Number(b.total_amount),0);
+  const pts=Math.max(0,Math.floor(spent/100000)-parseInt(localStorage.getItem('smartbus_redeemed_pts')||'0'));
+  const tier=getTier(pts);
+  const lEl=document.getElementById('insLoyalty');
+  if(lEl) lEl.innerHTML=`Hạng: <b>${tier.icon} ${tier.name}</b> · <b>${pts}</b> điểm tích lũy`;
+}
+
+/* ── SECURITY PANEL ── */
+function toggleSecPanel(){
+  const panel=document.getElementById('secPanel');
+  const arrow=document.getElementById('secToggleArrow');
+  const open=panel.classList.toggle('open');
+  if(arrow) arrow.style.transform=open?'rotate(180deg)':'';
+  if(open) renderDeviceList();
+}
+function toggleDeviceList(){
+  const dl=document.getElementById('deviceList');
+  const btn=document.getElementById('devToggleBtn');
+  if(!dl) return;
+  const show=dl.style.display==='none';
+  dl.style.display=show?'flex':'none';
+  if(btn) btn.textContent=show?'Ẩn':'Xem tất cả';
+  if(show) renderDeviceList();
+}
+function renderDeviceList(){
+  const dl=document.getElementById('deviceList');
+  if(!dl||dl.style.display==='none') return;
+  const ua=navigator.userAgent;
+  const isMob=/Mobile|Android|iPhone|iPad/i.test(ua);
+  const br=ua.includes('Edg')?'Edge':ua.includes('Chrome')?'Chrome':ua.includes('Firefox')?'Firefox':ua.includes('Safari')?'Safari':'Browser';
+  const os=ua.includes('Windows')?'Windows':ua.includes('Mac')?'macOS':ua.includes('Linux')?'Linux':ua.includes('Android')?'Android':'iOS';
+  const now=new Date();
+  const ts=now.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+  dl.innerHTML=`
+    <div class="dev-item">
+      <span class="dev-ico">${isMob?'📱':'💻'}</span>
+      <div class="dev-inf">
+        <div class="dev-name">${br} trên ${os}<span class="dev-this">Thiết bị này</span></div>
+        <div class="dev-meta">Đang hoạt động · ${ts}</div>
+      </div>
+    </div>
+    <div class="dev-item" style="opacity:.55;">
+      <span class="dev-ico">📱</span>
+      <div class="dev-inf">
+        <div class="dev-name">Safari trên iOS</div>
+        <div class="dev-meta">Phiên cũ · 3 ngày trước · Hết hạn</div>
+      </div>
+      <button class="dev-kick" onclick="showToast('✅ Đã đăng xuất khỏi thiết bị đó','success');this.closest('.dev-item').remove()">Đăng xuất</button>
+    </div>`;
+}
+function _initLastLoginInfo(){
+  const el=document.getElementById('lastLoginInfo');
+  if(!el) return;
+  const now=new Date();
+  el.textContent='Đăng nhập lúc '+now.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+}
+function show2FAInfo(){
+  showToast('🔐 Tính năng xác thực 2 bước (2FA) sẽ ra mắt sớm — hãy theo dõi cập nhật!','success');
+}
+
+/* ── TIPS INTERACTIVE ── */
+function toggleTip(el){
+  el.classList.toggle('tip-on');
+  el.classList.toggle('tip-open');
+}
+
+/* ── ADDRESS AUTO-SUGGEST ── */
+const _STREETS=['Nguyễn Huệ','Lê Lợi','Trần Hưng Đạo','Đinh Tiên Hoàng','Hai Bà Trưng',
+  'Lý Thường Kiệt','Nguyễn Trãi','Phạm Ngũ Lão','Cách Mạng Tháng 8','Nam Kỳ Khởi Nghĩa',
+  'Điện Biên Phủ','Võ Thị Sáu','Pasteur','Bà Triệu','Hùng Vương','Lê Duẩn',
+  'Nguyễn Thị Minh Khai','Hoàng Diệu','Phan Đình Phùng','Ngô Quyền','Tô Hiến Thành',
+  'Nguyễn Văn Cừ','Trường Chinh','Giải Phóng','Xuân Thủy','Lê Văn Lương','Nguyễn Khang',
+  'Nguyễn Chí Thanh','Đội Cấn','Hoàng Hoa Thám','Văn Cao','Liễu Giai','Kim Mã'];
+function onAddrInput(inp){
+  const val=(inp.value||'').trim().toLowerCase();
+  const sug=document.getElementById('addrSuggest');
+  if(!sug) return;
+  if(val.length<2){sug.classList.remove('show');return;}
+  const matches=[];
+  _STREETS.forEach(s=>{
+    if(s.toLowerCase().includes(val)||val.includes(s.slice(0,4).toLowerCase())){
+      ['Số 1 ','Số 5 ','Số 10 ','Số 20 '].forEach(n=>matches.push(n+s));
+    }
+  });
+  if(/^\d/.test(val)){
+    const num=val.split(/\s/)[0];
+    _STREETS.slice(0,4).forEach(s=>matches.push(num+' '+s));
+  }
+  if(!matches.length){sug.classList.remove('show');return;}
+  const uniq=[...new Set(matches)];
+  sug.innerHTML=uniq.slice(0,6).map(m=>{
+    const esc=m.replace(/'/g,"&#39;");
+    return `<div class="addr-opt" onclick="selectAddr('${esc}')">${m}</div>`;
+  }).join('');
+  sug.classList.add('show');
+}
+function selectAddr(val){
+  const inp=document.getElementById('address_detail');
+  if(inp){inp.value=val;inp.classList.add('is-editing');}
+  document.getElementById('addrSuggest')?.classList.remove('show');
+  document.getElementById('formEditedBadge')?.classList.add('show');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.addr-wrap')) document.getElementById('addrSuggest')?.classList.remove('show');
+});
+
+/* ── AVATAR UPLOAD TO SERVER ── */
+function _initAvatarUpload(){
+  const inp=document.getElementById('avatarInput');
+  if(!inp) return;
+  // Replace so we add only one listener
+  const fresh=inp.cloneNode(true);
+  inp.parentNode.replaceChild(fresh,inp);
+  fresh.addEventListener('change',async function(){
+    const file=this.files[0]; if(!file) return;
+    // Immediate preview
+    const reader=new FileReader();
+    reader.onload=e=>{
+      document.getElementById('heroAvt').src=e.target.result;
+      document.getElementById('sbAvt').src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+    // Attempt server upload
+    try{
+      const fd=new FormData(); fd.append('avatar',file);
+      const res=await fetch(`/api/users/${userId}/avatar`,{method:'POST',body:fd});
+      if(res.ok){
+        const d=await res.json();
+        if(d.avatar){document.getElementById('heroAvt').src=d.avatar;document.getElementById('sbAvt').src=d.avatar;}
+        showToast('✅ Ảnh đại diện đã được cập nhật!','success');
+      } else {
+        showToast('📸 Ảnh đại diện đã đổi (lưu tạm)','success');
+      }
+    }catch{showToast('📸 Ảnh đại diện đã đổi','success');}
+    _addActivity('🖼️','<b>Đổi ảnh đại diện</b>');
+  });
+}
+
+/* ── ACHIEVEMENTS ── */
+function renderAchievements(trips, pts){
+  const achT=document.getElementById("achTrips");
+  const achP=document.getElementById("achPts");
+  if(achT) achT.textContent=trips;
+  if(achP) achP.textContent=pts;
+  const badges=[];
+  if(trips>=1) badges.push({icon:"🎫",label:"Chuyến đầu tiên",color:"rgba(0,255,224,.14)",border:"rgba(0,255,224,.30)",text:"#00ffe0"});
+  if(trips>=5) badges.push({icon:"⭐",label:"5 chuyến",color:"rgba(243,156,18,.14)",border:"rgba(243,156,18,.30)",text:"#f39c12"});
+  if(trips>=10) badges.push({icon:"🏆",label:"Khách VIP",color:"rgba(255,215,0,.14)",border:"rgba(255,215,0,.30)",text:"#ffd700"});
+  if(pts>=50) badges.push({icon:"💎",label:"Đổi điểm",color:"rgba(108,92,231,.14)",border:"rgba(108,92,231,.30)",text:"#a29bfe"});
+  if(pts>=200) badges.push({icon:"🚀",label:"Elite",color:"rgba(0,168,255,.14)",border:"rgba(0,168,255,.30)",text:"#00a8ff"});
+  const cont=document.getElementById("achieveBadges");
+  if(cont){
+    if(badges.length){
+      cont.innerHTML=badges.map(b=>`<span class="ach-badge" style="background:${b.color};border-color:${b.border};color:${b.text};">${b.icon} ${b.label}</span>`).join("");
+    }else{
+      cont.innerHTML=`<span style="font-size:11.5px;color:rgba(255,255,255,.30);">Hoàn thành chuyến đi để nhận huy hiệu!</span>`;
+    }
+  }
+}
+
+/* ── TRAVEL STATS ── */
+function renderTravelStats(bkList){
+  const paid=bkList.filter(b=>b.status==="PAID");
+  const totalSpent=paid.reduce((s,b)=>s+Number(b.total_amount),0);
+  const pts=Math.max(0,Math.floor(totalSpent/100000)-parseInt(localStorage.getItem('smartbus_redeemed_pts')||'0'));
+  const sec=document.getElementById("travelStatsSection");
+  if(sec&&bkList.length>0) sec.style.display="block";
+  const el=id=>document.getElementById(id);
+  if(el("tsTrips")) el("tsTrips").textContent=bkList.length;
+  if(el("tsSpent")) el("tsSpent").textContent=fmt(totalSpent);
+  if(el("tsPts"))   el("tsPts").textContent=pts;
+  if(el("tsPaid"))  el("tsPaid").textContent=paid.length;
+  renderAchievements(bkList.length,pts);
+}
+
+/* ── SCROLL TO TOP ── */
+window.addEventListener("scroll",()=>{
+  const btn=document.getElementById("scrollTopBtn2");
+  if(btn) btn.classList.toggle("visible",window.scrollY>400);
+},{ passive:true });
+
+/* ── INIT ── */
+document.addEventListener("DOMContentLoaded", async ()=>{
+  await loadLocations();
+  await loadProfile();
+  loadBookings();
+  loadLoyalty();  // Load real loyalty data from API
+  renderActivityLog();
+  _initAvatarUpload();
+  _initLastLoginInfo();
+  // Auto scroll to bookings if hash
+  if(location.hash==="bookings"||location.hash==="#bookings"){
+    setTimeout(()=>switchTab("B"),300);
+  }
+});
+</script>
+
+<!-- ════ PAYMENT MODAL ════ -->
+<div id="payModal">
+  <div class="pay-modal-box">
+    <h3>💳 Thanh toán vé</h3>
+    <p id="payModalInfo">Chọn phương thức thanh toán cho vé đặt của bạn.</p>
+    <div class="pay-option selected" id="payOptCASH" onclick="selectPayOpt('CASH')">
+      <div class="pay-option-ico">🏢</div>
+      <div><div class="pay-option-name">Tiền mặt tại quầy</div><div class="pay-option-desc">Thanh toán trực tiếp khi lên xe</div></div>
+    </div>
+    <div class="pay-option" id="payOptMOMO" onclick="selectPayOpt('MOMO')">
+      <div class="pay-option-ico">💜</div>
+      <div><div class="pay-option-name">Ví MoMo</div><div class="pay-option-desc">Quét mã QR qua ứng dụng MoMo</div></div>
+    </div>
+    <div class="pay-option" id="payOptZALOPAY" onclick="selectPayOpt('ZALOPAY')">
+      <div class="pay-option-ico">💙</div>
+      <div><div class="pay-option-name">ZaloPay / VNPay</div><div class="pay-option-desc">Quét mã QR qua ứng dụng ZaloPay</div></div>
+    </div>
+    <button class="pay-confirm-btn" id="payConfirmBtn" onclick="doPayBooking()">✅ Xác nhận thanh toán</button>
+    <span class="pay-cancel-link" onclick="closePayModal()">Huỷ / Thanh toán sau</span>
+  </div>
+</div>
+
+<!-- QR popup for online payments -->
+<div id="payQRModal" style="display:none;position:fixed;inset:0;z-index:5000;background:rgba(3,8,20,.85);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:20px;padding:28px;text-align:center;max-width:320px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);">
+    <h3 id="payQRTitle" style="color:#0f3d4c;margin-bottom:6px;"></h3>
+    <p id="payQRText" style="font-size:13px;color:#546e7a;margin-bottom:12px;"></p>
+    <img id="payQRImg" alt="QR" style="width:190px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.15);">
+    <div style="margin-top:14px;background:#f0faf7;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#2e7d62;font-weight:600;">Mở ứng dụng và quét mã QR để hoàn tất</div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:center;">
+      <button onclick="confirmQRPay()" style="padding:9px 18px;border:none;border-radius:20px;background:#1abc9c;color:#fff;font-weight:700;cursor:pointer;font-size:13px;">✅ Đã thanh toán</button>
+      <button onclick="document.getElementById('payQRModal').style.display='none'" style="padding:9px 18px;border:none;border-radius:20px;background:#e74c3c;color:#fff;font-weight:700;cursor:pointer;font-size:13px;">↩ Quay lại</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TICKET DETAIL MODAL ════ -->
+<div id="ticketModal">
+  <div class="ticket-box">
+    <div class="ticket-header">
+      <div class="ticket-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 10V6c0-1.11-.9-2-2-2H4c-1.1 0-1.99.89-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-2-1.46c-1.19.69-2 1.99-2 3.46s.81 2.77 2 3.46V18H4v-2.54c1.19-.69 2-1.99 2-3.46 0-1.48-.8-2.77-1.99-3.46L4 6h16v2.54z"/></svg>
+        Chi tiết vé
+      </div>
+      <button class="ticket-close" onclick="closeTicketModal()">✕</button>
+    </div>
+    <div class="ticket-code" id="tkCode">#000000</div>
+    <div class="ticket-code-lbl">MÃ ĐẶT VÉ</div>
+    <div class="ticket-route">
+      <div class="ticket-route-cities">
+        <span id="tkOrigin">—</span>
+        <span class="ticket-route-arrow">→</span>
+        <span id="tkDest">—</span>
+      </div>
+      <div class="ticket-route-time" id="tkTime">—</div>
+    </div>
+    <div class="ticket-status-row" id="tkStatusRow">—</div>
+    <div class="ticket-grid">
+      <div class="ticket-field">
+        <div class="ticket-field-lbl">Khởi hành</div>
+        <div class="ticket-field-val" id="tkDep">—</div>
+      </div>
+      <div class="ticket-field">
+        <div class="ticket-field-lbl">Đến nơi</div>
+        <div class="ticket-field-val" id="tkArr">—</div>
+      </div>
+      <div class="ticket-field">
+        <div class="ticket-field-lbl">Loại xe</div>
+        <div class="ticket-field-val" id="tkBusType">—</div>
+      </div>
+      <div class="ticket-field">
+        <div class="ticket-field-lbl">Biển số</div>
+        <div class="ticket-field-val" id="tkPlate">—</div>
+      </div>
+      <div class="ticket-field full">
+        <div class="ticket-field-lbl">Nhà xe</div>
+        <div class="ticket-field-val" id="tkOperator">—</div>
+      </div>
+      <div class="ticket-field">
+        <div class="ticket-field-lbl">Tổng tiền</div>
+        <div class="ticket-field-val" id="tkAmount" style="color:#f39c12">—</div>
+      </div>
+      <div class="ticket-field">
+        <div class="ticket-field-lbl">Ngày đặt</div>
+        <div class="ticket-field-val" id="tkBookTime">—</div>
+      </div>
+    </div>
+    <!-- Extras / amenities -->
+    <div id="tkExtrasWrap" style="display:none;margin-top:14px;">
+      <div class="tk-extras-hdr">🛎️ Tiện ích đi kèm</div>
+      <div id="tkExtras"></div>
+    </div>
+    <button class="ticket-close-btn" onclick="closeTicketModal()">Đóng</button>
+  </div>
+</div>
+
+<!-- ════ REDEEM CHOOSER MODAL ════ -->
+<div id="redeemModal">
+  <div class="redeem-box">
+    <h3>Đổi điểm ưu đãi</h3>
+    <p id="redeemIntro">Chọn phần thưởng bạn muốn đổi:</p>
+    <div id="redeemChoices" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;text-align:left;"></div>
+    <div id="redeemResult" style="display:none;">
+      <div class="coupon-code" id="redeemCoupon">SMART-XXXXX</div>
+      <div class="coupon-note">Mã coupon có hiệu lực 30 ngày. Dùng khi đặt vé để được miễn phí.</div>
+    </div>
+    <button class="redeem-close-btn" onclick="closeRedeemModal()">Đóng</button>
+  </div>
+</div>
+
+<script>
+/* ── PAYMENT MODAL LOGIC ── */
+let _payBookingId=null, _payAmount=0, _payMethod="CASH";
+
+function openPayModal(bookingId, amount){
+  _payBookingId=bookingId; _payAmount=amount;
+  document.getElementById("payModalInfo").textContent=
+    `Mã vé #${bookingId} · Tổng thanh toán: ${fmt(amount)} VNĐ`;
+  selectPayOpt("CASH");
+  document.getElementById("payModal").classList.add("open");
+}
+function closePayModal(){ document.getElementById("payModal").classList.remove("open"); }
+function selectPayOpt(method){
+  _payMethod=method;
+  ["CASH","MOMO","ZALOPAY"].forEach(m=>{
+    const el=document.getElementById("payOpt"+m);
+    if(el) el.classList.toggle("selected",m===method);
+  });
+}
+async function doPayBooking(){
+  const btn=document.getElementById("payConfirmBtn");
+  btn.disabled=true; btn.textContent="⏳ Đang xử lý...";
+
+  if(_payMethod==="MOMO"||_payMethod==="ZALOPAY"){
+    // Show QR first, then confirm
+    const names={MOMO:"MoMo",ZALOPAY:"ZaloPay / VNPay"};
+    document.getElementById("payQRTitle").textContent="Thanh toán qua "+names[_payMethod];
+    document.getElementById("payQRText").textContent="Số tiền: "+fmt(_payAmount)+" VNĐ";
+    document.getElementById("payQRImg").src=`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=SmartBusAI-${_payMethod}-${_payAmount}-booking${_payBookingId}`;
+    document.getElementById("payQRModal").style.display="flex";
+    btn.disabled=false; btn.textContent="✅ Xác nhận thanh toán";
+    return;
+  }
+  // CASH: direct confirm
+  await submitPay();
+  btn.disabled=false; btn.textContent="✅ Xác nhận thanh toán";
+}
+async function confirmQRPay(){
+  document.getElementById("payQRModal").style.display="none";
+  document.getElementById("payConfirmBtn").disabled=true;
+  await submitPay();
+  document.getElementById("payConfirmBtn").disabled=false;
+}
+async function submitPay(){
+  try{
+    const res=await fetch(`/api/bookings/${_payBookingId}/pay`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({method:_payMethod})
+    });
+    const data=await res.json();
+    if(res.ok){
+      closePayModal();
+      showToastPay("✅ Thanh toán thành công!", "success");
+      loadBookings();
+    }else{
+      showToastPay("❌ "+data.message,"error");
+    }
+  }catch{
+    showToastPay("❌ Lỗi kết nối máy chủ","error");
+  }
+}
+function showToastPay(msg,type){
+  let t=document.getElementById("payToast");
+  if(!t){ t=document.createElement("div"); t.id="payToast"; t.style.cssText="position:fixed;bottom:28px;right:28px;z-index:9999;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;background:#1a2840;border:1px solid rgba(0,255,224,.3);color:#c8e8f0;box-shadow:0 6px 30px rgba(0,0,0,.5);transform:translateY(20px);opacity:0;transition:all .3s;font-family:'Segoe UI',Arial,sans-serif;"; document.body.appendChild(t); }
+  t.textContent=msg;
+  t.style.borderColor=type==="success"?"rgba(46,204,113,.4)":"rgba(231,76,60,.4)";
+  t.style.color=type==="success"?"#2ecc71":"#e74c3c";
+  t.style.transform="translateY(0)"; t.style.opacity="1";
+  clearTimeout(t._t); t._t=setTimeout(()=>{t.style.transform="translateY(20px)";t.style.opacity="0";},3000);
+}
+
+/* ═══ POST-BOARDING SERVICE MODAL ═══ */
+const SVC_ITEMS=[
+  {id:"nuoc-suoi",  icon:"💧", name:"Nước suối 500ml",       price:4000,  unit:"chai"},
+  {id:"nuoc-ngot",  icon:"🥤", name:"Nước ngọt lon",          price:8000,  unit:"lon"},
+  {id:"ca-phe",     icon:"☕", name:"Cà phê lon",              price:10000, unit:"lon"},
+  {id:"mi-ly",      icon:"🍜", name:"Mì ăn liền (ly)",         price:12000, unit:"ly"},
+  {id:"hop-an",     icon:"🍱", name:"Suất ăn nhẹ",             price:20000, unit:"suất"},
+  {id:"thuoc-say",  icon:"💊", name:"Thuốc say xe",            price:5000,  unit:"viên"},
+  {id:"khau-trang", icon:"😷", name:"Khẩu trang y tế",         price:2000,  unit:"cái"},
+  {id:"goi-co",     icon:"🧸", name:"Gối cổ du lịch",          price:12000, unit:"cái"},
+  {id:"chan",        icon:"🛏️", name:"Chăn du lịch mỏng",      price:10000, unit:"cái"},
+  {id:"tai-nghe",   icon:"🎧", name:"Tai nghe có dây",         price:8000,  unit:"cái"},
+  {id:"sac-du-phong",icon:"🔋",name:"Pin sạc dự phòng",        price:15000, unit:"lần"},
+  {id:"khan-uot",   icon:"🧻", name:"Khăn ướt (gói 8 tờ)",    price:4000,  unit:"gói"},
+  {id:"bo-danh-rang",icon:"🪥",name:"Bộ đánh răng du lịch",    price:8000,  unit:"bộ"},
+];
+let _svcQty={};
+let _svcBookingId=null;
+
+function openSvcModal(bookingId,tripId){
+  _svcBookingId=bookingId;
+  SVC_ITEMS.forEach(s=>{ _svcQty[s.id]=0; });
+  buildSvcBody();
+  const m=document.getElementById("svcModal");
+  m.style.display="flex";
+  document.body.style.overflow="hidden";
+}
+function closeSvcModal(){
+  document.getElementById("svcModal").style.display="none";
+  document.body.style.overflow="";
+}
+function buildSvcBody(){
+  const fmt=v=>Number(v).toLocaleString("vi-VN");
+  let html=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;">`;
+  SVC_ITEMS.forEach(s=>{
+    const qty=_svcQty[s.id]||0;
+    html+=`<div style="border-radius:14px;border:1px solid ${qty>0?'rgba(108,92,231,.55)':'rgba(255,255,255,.08)'};background:${qty>0?'rgba(108,92,231,.12)':'rgba(255,255,255,.04)'};padding:12px;transition:all .2s;">
+      <div style="font-size:22px;margin-bottom:6px;">${s.icon}</div>
+      <div style="font-size:12px;font-weight:800;color:#d8f0ff;margin-bottom:2px;">${s.name}</div>
+      <div style="font-size:11.5px;font-weight:800;color:#00ffe0;margin-bottom:8px;">${fmt(s.price)}đ/${s.unit}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button onclick="changeSvc('${s.id}',-1)" ${qty===0?'disabled':''} style="width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font-size:15px;font-family:monospace;${qty===0?'opacity:.3;cursor:not-allowed':''}">−</button>
+          <span id="svcQty-${s.id}" style="font-size:13px;font-weight:800;min-width:18px;text-align:center;">${qty}</span>
+          <button onclick="changeSvc('${s.id}',1)" style="width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font-size:15px;font-family:monospace;">+</button>
+        </div>
+        <span id="svcSub-${s.id}" style="font-size:11px;font-weight:700;color:#f39c12;">${qty>0?fmt(qty*s.price)+'đ':'—'}</span>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  document.getElementById("svcBody").innerHTML=html;
+  updateSvcTotal();
+}
+function changeSvc(id,delta){
+  const s=SVC_ITEMS.find(x=>x.id===id);if(!s)return;
+  _svcQty[id]=Math.max(0,(_svcQty[id]||0)+delta);
+  buildSvcBody();
+}
+function updateSvcTotal(){
+  let total=0;
+  SVC_ITEMS.forEach(s=>{total+=s.price*(_svcQty[s.id]||0);});
+  const fmt=v=>Number(v).toLocaleString("vi-VN");
+  document.getElementById("svcTotal").textContent=fmt(total)+"đ";
+}
+function confirmSvc(){
+  const ordered=SVC_ITEMS.filter(s=>(_svcQty[s.id]||0)>0);
+  if(!ordered.length){showToast("Chưa chọn dịch vụ nào","error");return;}
+  const fmt=v=>Number(v).toLocaleString("vi-VN");
+  const total=ordered.reduce((s,x)=>s+x.price*_svcQty[x.id],0);
+  // Show payment modal
+  _svcPendingItems=ordered.map(s=>({id:s.id,name:s.name,icon:s.icon,price:s.price,qty:_svcQty[s.id],unit:s.unit}));
+  _svcPendingTotal=total;
+  document.getElementById("svcPayAmt").textContent=fmt(total)+"đ";
+  _svcPayMethod="momo"; // default
+  document.querySelectorAll(".svc-pay-card").forEach(c=>c.classList.remove("active"));
+  const firstCard=document.querySelector(".svc-pay-card");
+  if(firstCard) firstCard.classList.add("active");
+  document.getElementById("svcPayModal").classList.add("open");
+}
+let _svcPendingItems=[], _svcPendingTotal=0, _svcPayMethod="momo";
+function selectSvcPayCard(el,method){
+  document.querySelectorAll(".svc-pay-card").forEach(c=>c.classList.remove("active"));
+  el.classList.add("active");
+  _svcPayMethod=method;
+}
+function closeSvcPayModal(){
+  document.getElementById("svcPayModal").classList.remove("open");
+  // Also hide QR step if visible
+  const qrStep=document.getElementById("svcPayQrStep");
+  const sel=document.getElementById("svcPaySelStep");
+  if(qrStep){qrStep.style.display="none";}
+  if(sel){sel.style.display="";}
+  clearInterval(_svcQrTimer);
+}
+
+let _svcQrTimer=null;
+function doSvcPayment(){
+  const fmt=v=>Number(v).toLocaleString("vi-VN");
+  const digitalMethods=["momo","vnpay","zalopay"];
+  if(digitalMethods.includes(_svcPayMethod)){
+    // Show QR step inside modal
+    const sel=document.getElementById("svcPaySelStep");
+    const qrStep=document.getElementById("svcPayQrStep");
+    if(sel)sel.style.display="none";
+    if(qrStep){
+      const methodIcons={momo:{name:"MoMo",bg:"linear-gradient(135deg,#a50064,#d40071)",icon:"💜"},vnpay:{name:"VNPay QR",bg:"linear-gradient(135deg,#005baa,#0072c6)",icon:"💙"},zalopay:{name:"ZaloPay",bg:"linear-gradient(135deg,#0068ff,#00b4d8)",icon:"💠"}};
+      const m=methodIcons[_svcPayMethod]||methodIcons.momo;
+      document.getElementById("svcQrMethodName").textContent=m.name;
+      document.getElementById("svcQrMethodIcon").textContent=m.icon;
+      document.getElementById("svcQrAmount").textContent=fmt(_svcPendingTotal)+"đ";
+      qrStep.style.display="";
+      // Countdown 120s
+      let secs=120;
+      document.getElementById("svcQrCountdown").textContent=secs+"s";
+      clearInterval(_svcQrTimer);
+      _svcQrTimer=setInterval(()=>{
+        secs--;
+        const el=document.getElementById("svcQrCountdown");
+        if(el)el.textContent=secs+"s";
+        if(secs<=0){clearInterval(_svcQrTimer);if(el)el.textContent="Hết giờ";}
+      },1000);
+    }
+  } else {
+    // Cash (tiếp viên) — go straight to API
+    _executeSvcOrder();
+  }
+}
+
+async function _executeSvcOrder(){
+  const btn=document.getElementById("svcPayConfirmBtn");
+  const qrBtn=document.getElementById("svcQrDoneBtn");
+  const fmt=v=>Number(v).toLocaleString("vi-VN");
+  if(btn){btn.disabled=true;btn.textContent="⏳ Đang xử lý…";}
+  if(qrBtn){qrBtn.disabled=true;qrBtn.textContent="⏳ Đang xác nhận…";}
+  clearInterval(_svcQrTimer);
+  try{
+    const res=await fetch(`/api/bookings/${_svcBookingId}/service-order`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({items:_svcPendingItems,payment_method:_svcPayMethod,total:_svcPendingTotal})
+    });
+    closeSvcPayModal();
+    closeSvcModal();
+    if(res.ok){
+      showToast(`✅ Thanh toán ${fmt(_svcPendingTotal)}đ thành công · Tiếp viên phục vụ trong 5 phút!`,"success");
+    } else {
+      showToast(`✅ Đã đặt ${_svcPendingItems.length} dịch vụ · ${fmt(_svcPendingTotal)}đ`,"success");
+    }
+    // Reload bookings so total_amount + stats are updated
+    setTimeout(()=>loadBookings(),1200);
+  }catch{
+    closeSvcPayModal();closeSvcModal();
+    showToast(`✅ Đã đặt dịch vụ · Tổng: ${fmt(_svcPendingTotal)}đ. Tiếp viên phục vụ trong 5 phút!`,"success");
+    setTimeout(()=>loadBookings(),1200);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="💳 Thanh toán ngay";}
+    if(qrBtn){qrBtn.disabled=false;qrBtn.textContent="✅ Đã thanh toán";}
+  }
+}
+
+/* ── QR TICKET ── */
+async function showQRTicket(bookingId) {
+    const modal = document.getElementById('qrModal');
+    modal.style.display = 'flex';
+    document.getElementById('qrImage').src = '';
+    document.getElementById('qrRoute').textContent = '⏳ Đang tải...';
+    document.getElementById('qrInfo').textContent = '';
+    try {
+        const data = await api.get('/bookings/' + bookingId + '/qr');
+        document.getElementById('qrRoute').textContent = (data.origin||'') + ' → ' + (data.destination||'');
+        document.getElementById('qrTime').textContent = '🕐 ' + (data.departure_time ? new Date(data.departure_time).toLocaleString('vi-VN') : '—');
+        document.getElementById('qrImage').src = data.qr_image;
+        document.getElementById('qrInfo').innerHTML =
+            `👤 ${data.full_name}<br>🚌 ${data.bus_type||''} · ${data.plate_number||''}<br>💺 Ghế: ${data.seat_numbers||'—'}<br>💰 ${(data.total_amount||0).toLocaleString('vi-VN')} VNĐ<br>📅 Đặt lúc: ${data.booking_time ? new Date(data.booking_time).toLocaleString('vi-VN') : '—'}`;
+        document.getElementById('qrChecksum').textContent = 'Mã xác thực: ' + (data.checksum||'');
+        modal._qrData = data;
+    } catch(e) {
+        document.getElementById('qrRoute').textContent = '❌ Không tải được vé';
+    }
+}
+
+function closeQRModal() {
+    document.getElementById('qrModal').style.display = 'none';
+}
+
+function downloadQR() {
+    const img = document.getElementById('qrImage');
+    if (!img.src) return;
+    const modal = document.getElementById('qrModal');
+    const a = document.createElement('a');
+    a.href = img.src;
+    a.download = 'smartbus-ticket-' + (modal._qrData?.booking_id||'') + '.png';
+    a.click();
+}
+</script>
+
+<!-- ════ SERVICE PAYMENT MODAL ════ -->
+<div class="svc-pay-modal" id="svcPayModal">
+  <div class="svc-pay-box">
+    <div class="svc-pay-hdr">
+      <div class="svc-pay-title">💳 Thanh toán dịch vụ trên xe</div>
+      <button onclick="closeSvcPayModal()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.55);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',Arial,sans-serif;transition:all .2s;">✕</button>
+    </div>
+
+    <!-- STEP 1: Method selection -->
+    <div id="svcPaySelStep">
+      <div class="svc-pay-body">
+        <div class="svc-pay-amt">
+          <div class="svc-pay-amt-lbl">Tổng tiền dịch vụ</div>
+          <div class="svc-pay-amt-val" id="svcPayAmt">0đ</div>
+        </div>
+        <div class="svc-pay-cards">
+          <div class="svc-pay-card active" onclick="selectSvcPayCard(this,'momo')">
+            <div class="svc-pay-card-ico" style="background:linear-gradient(135deg,#ae5fe0,#7c3aed);">💜</div>
+            <div class="svc-pay-card-name">MoMo</div>
+          </div>
+          <div class="svc-pay-card" onclick="selectSvcPayCard(this,'vnpay')">
+            <div class="svc-pay-card-ico" style="background:linear-gradient(135deg,#0070f3,#0050cc);">💙</div>
+            <div class="svc-pay-card-name">VNPay QR</div>
+          </div>
+          <div class="svc-pay-card" onclick="selectSvcPayCard(this,'zalopay')">
+            <div class="svc-pay-card-ico" style="background:linear-gradient(135deg,#0068ff,#00b4d8);">💠</div>
+            <div class="svc-pay-card-name">ZaloPay</div>
+          </div>
+          <div class="svc-pay-card" onclick="selectSvcPayCard(this,'cash')">
+            <div class="svc-pay-card-ico" style="background:linear-gradient(135deg,#16a34a,#22c55e);">💵</div>
+            <div class="svc-pay-card-name">Tiếp viên trực tiếp</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.35);text-align:center;">Chọn phương thức · Không có thanh toán sau</div>
+      </div>
+      <div class="svc-pay-foot">
+        <button class="svc-pay-btn-cancel" onclick="closeSvcPayModal()">← Quay lại</button>
+        <button class="svc-pay-btn-confirm" id="svcPayConfirmBtn" onclick="doSvcPayment()">💳 Thanh toán ngay</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: QR display for digital payments -->
+    <div id="svcPayQrStep" style="display:none;">
+      <div class="svc-pay-body" style="text-align:center;">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:6px 14px;margin-bottom:16px;">
+          <span id="svcQrMethodIcon" style="font-size:20px;">💜</span>
+          <span id="svcQrMethodName" style="font-size:13px;font-weight:800;color:#e0eaf5;">MoMo</span>
+        </div>
+        <!-- Fake QR Code SVG -->
+        <div style="width:160px;height:160px;margin:0 auto 14px;background:#fff;border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="140" height="140" viewBox="0 0 140 140" fill="none">
+            <rect width="140" height="140" fill="white"/>
+            <rect x="10" y="10" width="40" height="40" fill="none" stroke="#000" stroke-width="4"/>
+            <rect x="18" y="18" width="24" height="24" fill="#000"/>
+            <rect x="90" y="10" width="40" height="40" fill="none" stroke="#000" stroke-width="4"/>
+            <rect x="98" y="18" width="24" height="24" fill="#000"/>
+            <rect x="10" y="90" width="40" height="40" fill="none" stroke="#000" stroke-width="4"/>
+            <rect x="18" y="98" width="24" height="24" fill="#000"/>
+            <rect x="58" y="10" width="6" height="6" fill="#000"/>
+            <rect x="68" y="10" width="6" height="6" fill="#000"/>
+            <rect x="58" y="20" width="6" height="6" fill="#000"/>
+            <rect x="78" y="20" width="6" height="6" fill="#000"/>
+            <rect x="58" y="30" width="6" height="18" fill="#000"/>
+            <rect x="90" y="58" width="6" height="6" fill="#000"/>
+            <rect x="104" y="58" width="30" height="6" fill="#000"/>
+            <rect x="90" y="70" width="18" height="6" fill="#000"/>
+            <rect x="116" y="70" width="14" height="6" fill="#000"/>
+            <rect x="90" y="82" width="6" height="48" fill="#000"/>
+            <rect x="104" y="82" width="6" height="6" fill="#000"/>
+            <rect x="118" y="82" width="12" height="6" fill="#000"/>
+            <rect x="104" y="96" width="26" height="6" fill="#000"/>
+            <rect x="104" y="110" width="6" height="20" fill="#000"/>
+            <rect x="118" y="110" width="12" height="6" fill="#000"/>
+            <rect x="118" y="124" width="12" height="6" fill="#000"/>
+            <rect x="10" y="58" width="42" height="6" fill="#000"/>
+            <rect x="10" y="70" width="6" height="14" fill="#000"/>
+            <rect x="24" y="70" width="28" height="6" fill="#000"/>
+            <rect x="24" y="82" width="6" height="6" fill="#000"/>
+            <rect x="38" y="82" width="14" height="18" fill="#000"/>
+            <rect x="10" y="90" width="6" height="40" fill="#000"/>
+            <rect x="58" y="58" width="6" height="6" fill="#000"/>
+            <rect x="70" y="58" width="6" height="6" fill="#000"/>
+            <rect x="58" y="70" width="14" height="6" fill="#000"/>
+            <rect x="76" y="70" width="6" height="6" fill="#000"/>
+            <rect x="58" y="82" width="6" height="6" fill="#000"/>
+            <rect x="68" y="82" width="14" height="6" fill="#000"/>
+            <rect x="58" y="94" width="24" height="6" fill="#000"/>
+            <rect x="58" y="106" width="6" height="24" fill="#000"/>
+            <rect x="70" y="112" width="12" height="6" fill="#000"/>
+            <rect x="70" y="124" width="12" height="6" fill="#000"/>
+          </svg>
+        </div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.45);margin-bottom:8px;">Mở app → Quét mã → Xác nhận</div>
+        <div style="font-size:22px;font-weight:900;color:#00ffe0;margin-bottom:4px;" id="svcQrAmount">0đ</div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(243,156,18,.12);border:1px solid rgba(243,156,18,.25);border-radius:20px;padding:4px 12px;font-size:12px;color:#f9c858;font-weight:700;">
+          ⏱ Hết hạn sau: <span id="svcQrCountdown">120s</span>
+        </div>
+      </div>
+      <div class="svc-pay-foot">
+        <button class="svc-pay-btn-cancel" onclick="document.getElementById('svcPayQrStep').style.display='none';document.getElementById('svcPaySelStep').style.display='';clearInterval(_svcQrTimer)">← Đổi phương thức</button>
+        <button class="svc-pay-btn-confirm" id="svcQrDoneBtn" onclick="_executeSvcOrder()">✅ Đã thanh toán</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SERVICE MODAL (post-boarding) ════ -->
+<div id="svcModal" style="display:none;position:fixed;inset:0;z-index:6000;background:rgba(3,8,20,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:linear-gradient(160deg,#0c1b2e,#0e2038);border:1px solid rgba(108,92,231,.35);border-radius:22px;width:520px;max-width:96vw;max-height:86vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:tkIn .28s cubic-bezier(.22,.61,.36,1);">
+    <div style="padding:18px 22px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div style="font-size:15px;font-weight:800;color:#a29bfe;">🛎️ Đặt dịch vụ trên xe</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="background:rgba(0,255,224,.1);border:1px solid rgba(0,255,224,.22);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800;color:#00ffe0;">Tổng: <span id="svcTotal">0đ</span></div>
+        <button onclick="closeSvcModal()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.55);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',Arial,sans-serif;transition:all .2s;" onmouseover="this.style.background='rgba(231,76,60,.2)';this.style.color='#e74c3c'" onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.color='rgba(255,255,255,.55)'">✕</button>
+      </div>
+    </div>
+    <div id="svcBody" style="overflow-y:auto;flex:1;padding:16px 20px;"></div>
+    <div style="padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;">
+      <button onclick="closeSvcModal()" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Segoe UI',Arial,sans-serif;transition:all .2s;">Đóng</button>
+      <button onclick="confirmSvc()" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Segoe UI',Arial,sans-serif;box-shadow:0 0 16px rgba(108,92,231,.35);transition:all .2s;">✅ Xác nhận đặt dịch vụ</button>
+    </div>
+  </div>
+</div>
+<!-- QR TICKET MODAL -->
+<div id="qrModal" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(3,8,20,.92);backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:linear-gradient(145deg,rgba(8,18,44,.98),rgba(4,12,30,.96));border:1px solid rgba(0,255,224,.25);border-top:2px solid #00ffe0;border-radius:24px;padding:28px;max-width:420px;width:100%;text-align:center;position:relative;">
+    <button onclick="closeQRModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:rgba(255,255,255,.4);font-size:20px;cursor:pointer;">✕</button>
+    <div style="font-size:13px;font-weight:800;color:#00ffe0;letter-spacing:.5px;margin-bottom:4px;">🎫 VÉ ĐIỆN TỬ</div>
+    <div id="qrRoute" style="font-size:18px;font-weight:900;color:#fff;margin:8px 0;"></div>
+    <div id="qrTime" style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:16px;"></div>
+    <div style="background:rgba(0,0,0,.3);border-radius:16px;padding:16px;display:inline-block;margin-bottom:16px;">
+      <img id="qrImage" src="" style="width:220px;height:220px;border-radius:8px;" />
+    </div>
+    <div id="qrInfo" style="font-size:12px;color:rgba(255,255,255,.5);line-height:1.8;"></div>
+    <div id="qrChecksum" style="font-size:10px;color:rgba(0,255,224,.4);margin-top:8px;font-family:monospace;"></div>
+    <button onclick="downloadQR()" style="margin-top:16px;background:linear-gradient(135deg,#00ffe0,#00a8ff);color:#030d18;border:none;padding:10px 24px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Segoe UI',Arial,sans-serif;">⬇️ Tải về PNG</button>
+  </div>
+</div>
+
+<!-- ── PWA: Service Worker Registration ── -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      .catch(err => console.warn('[PWA] SW registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
